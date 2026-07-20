@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Edit Plan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-emerald-900 text-white min-h-screen flex items-center justify-center">
+
+<div class="bg-gray-900 p-10 rounded-3xl w-full max-w-lg shadow-2xl">
+
+    <h2 class="text-3xl font-bold mb-8 text-center">Edit Plan</h2>
+
+    <form method="POST" class="space-y-6">
+
+        <div>
+            <label class="block mb-2 text-gray-400">Plan Name</label>
+            <input type="text" name="plan_name"
+                   value="{{ plan.plan_name }}"
+                   class="w-full p-3 rounded-xl bg-gray-800 border border-gray-700">
+        </div>
+
+        <div>
+            <label class="block mb-2 text-gray-400">Duration (Weeks)</label>
+            <input type="number" name="duration"
+                   value="{{ plan.duration_weeks }}"
+                   class="w-full p-3 rounded-xl bg-gray-800 border border-gray-700">
+        </div>
+
+        <div>
+            <label class="block mb-2 text-gray-400">Status</label>
+            <select name="status"
+                    class="w-full p-3 rounded-xl bg-gray-800 border border-gray-700">
+                <option {% if plan.status == "Active" %}selected{% endif %}>Active</option>
+                <option {% if plan.status == "Completed" %}selected{% endif %}>Completed</option>
+                <option {% if plan.status == "Cancelled" %}selected{% endif %}>Cancelled</option>
+            </select>
+        </div>
+
+        <button type="submit"
+                class="w-full py-3 bg-white text-black font-semibold rounded-xl hover:scale-105 transition">
+            Save Changes
+        </button>
+
+    </form>
+
+</div>
+
+</body>
+</html>

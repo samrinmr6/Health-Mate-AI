@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Timeline | Neural Sync Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;900&family=JetBrains+Mono:wght@300&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon: #00f2ff;
+            --core: #7000ff;
+            --bg: #020205;
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            width: 100%; height: 100%;
+            background: var(--bg);
+            color: white;
+            font-family: 'JetBrains Mono', monospace;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Digital Grid Background */
+        .grid {
+            position: absolute;
+            width: 200%; height: 200%;
+            background-image: 
+                linear-gradient(rgba(17, 107, 112, 0.829) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(17, 107, 112, 0.829) 1px, transparent 1px);
+            background-size: 40px 40px;
+            transform: perspective(500px) rotateX(60deg);
+            bottom: -50%;
+            z-index: 1;
+            mask-image: linear-gradient(to top, black, transparent);
+        }
+
+        .interface-wrap {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            z-index: 10;
+        }
+
+        /* The Main Hub */
+        .hub-container {
+            position: relative;
+            width: 400px;
+            height: 400px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .core-ring {
+            position: absolute;
+            width: 100%; height: 100%;
+            border: 2px dashed var(--neon);
+            border-radius: 50%;
+            animation: rotate 20s linear infinite;
+            opacity: 0.2;
+        }
+
+        @keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        /* Control Buttons */
+        .ctrl-btn {
+            width: 60px;
+            height: 60px;
+            border: 1px solid var(--neon);
+            border-radius: 50%;
+            background: rgba(0, 242, 255, 0.05);
+            color: var(--neon);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: 0.3s;
+            z-index: 20;
+            user-select: none;
+        }
+
+        .ctrl-btn:hover {
+            background: var(--neon);
+            color: black;
+            box-shadow: 0 0 20px var(--neon);
+            transform: scale(1.1);
+        }
+
+        .ctrl-btn:active { transform: scale(0.9); }
+
+        .center-processor {
+            width: 180px;
+            height: 180px;
+            background: radial-gradient(circle, var(--core), transparent 70%);
+            border: 2px solid var(--neon);
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 0 30px var(--core);
+            transition: 0.3s;
+            transform: rotate(45deg);
+        }
+
+        .center-processor:active { transform: rotate(45deg) scale(0.95); }
+
+        .display-content {
+            transform: rotate(-45deg);
+            text-align: center;
+        }
+
+        .days-num {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 4rem;
+            font-weight: 900;
+            margin: 0;
+            color: white;
+            text-shadow: 0 0 10px var(--neon);
+        }
+
+        .label {
+            font-size: 0.6rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: var(--neon);
+        }
+
+        .node {
+            position: absolute;
+            width: 6px; height: 6px;
+            background: var(--neon);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--neon);
+            transition: 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            pointer-events: none;
+        }
+
+        .sync-btn {
+            position: fixed;
+            bottom: 60px;
+            background: transparent;
+            border: 1px solid var(--neon);
+            color: var(--neon);
+            padding: 15px 40px;
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 5px;
+            cursor: pointer;
+            transition: 0.4s;
+            opacity: 0;
+            z-index: 100;
+        }
+
+        .sync-btn.active { opacity: 1; }
+        .sync-btn:hover { background: var(--neon); color: black; }
+
+        .binary-rain {
+            position: fixed;
+            top: 20px; right: 20px;
+            font-size: 10px; color: var(--neon);
+            opacity: 0.3; text-align: right;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="grid"></div>
+    <div class="binary-rain" id="rain"></div>
+
+    <div class="interface-wrap">
+        <div class="ctrl-btn" onclick="change(-1)">-</div>
+
+        <div class="hub-container">
+            <div class="core-ring"></div>
+            <div class="center-processor" onmousedown="holdStart()" onmouseup="holdEnd()" onmouseleave="holdEnd()">
+                <div class="display-content">
+                    <p class="label">CHOOSE</p>
+                    <h1 class="days-num" id="dayValue">0</h1>
+                    <p class="label">DAYS</p>
+                </div>
+            </div>
+            <div id="node-network"></div>
+        </div>
+
+        <div class="ctrl-btn" onclick="change(1)">+</div>
+    </div>
+
+    <form method="POST">
+        <input type="hidden" name="timeline" id="daysInput" value="0">
+        <button type="submit" class="sync-btn" id="submitBtn">CONFIRM PERIOD</button>
+    </form>
+
+    <script>
+        let days = 0;
+        let timer;
+        const display = document.getElementById('dayValue');
+        const input = document.getElementById('daysInput');
+        const btn = document.getElementById('submitBtn');
+        const network = document.getElementById('node-network');
+        const rain = document.getElementById('rain');
+
+        function change(amount) {
+            const oldDays = days;
+            days = Math.max(0, Math.min(30, days + amount));
+            if (oldDays !== days) {
+                updateUI();
+                spawnNode(amount > 0);
+            }
+        }
+
+        function holdStart() {
+            timer = setInterval(() => {
+                if (days < 30) {
+                    days++;
+                    updateUI();
+                    spawnNode(true);
+                }
+            }, 100);
+        }
+
+        function holdEnd() { clearInterval(timer); }
+
+        function updateUI() {
+            display.innerText = days;
+            input.value = days;
+            document.documentElement.style.setProperty('--core', `hsl(${260 + days * 2}, 100%, 50%)`);
+            if (days > 0) btn.classList.add('active');
+            else btn.classList.remove('active');
+            
+            rain.innerHTML += Math.round(Math.random()) + "<br>";
+            if(rain.innerHTML.length > 200) rain.innerHTML = rain.innerHTML.slice(50);
+        }
+
+        function spawnNode(isPositive) {
+            const node = document.createElement('div');
+            node.className = 'node';
+            
+            // If positive, come from edges. If negative, fly OUT from center.
+            if (isPositive) {
+                const side = Math.floor(Math.random() * 4);
+                let x, y;
+                if(side === 0) { x = -100; y = Math.random() * 400; }
+                else if(side === 1) { x = 500; y = Math.random() * 400; }
+                else if(side === 2) { x = Math.random() * 400; y = -100; }
+                else { x = Math.random() * 400; y = 500; }
+                node.style.left = x + 'px';
+                node.style.top = y + 'px';
+                network.appendChild(node);
+                setTimeout(() => {
+                    node.style.left = '197px';
+                    node.style.top = '197px';
+                    node.style.opacity = '0';
+                }, 50);
+            } else {
+                node.style.left = '197px';
+                node.style.top = '197px';
+                network.appendChild(node);
+                setTimeout(() => {
+                    node.style.left = (Math.random() * 600 - 100) + 'px';
+                    node.style.top = (Math.random() * 600 - 100) + 'px';
+                    node.style.opacity = '0';
+                }, 50);
+            }
+
+            setTimeout(() => node.remove(), 1000);
+        }
+    </script>
+</body>
+</html>

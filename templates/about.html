@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>About | Health-Mate AI</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --accent-emerald: #10b981;
+            --accent-blue: #3b82f6;
+            --bg-dark: #060f35;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Animated Mesh Background */
+        .mesh-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+            background: 
+                radial-gradient(circle at 0% 0%, rgba(16, 185, 129, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 100% 100%, rgba(59, 130, 246, 0.08) 0%, transparent 50%);
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.02);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass:hover {
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(255, 255, 255, 0.04);
+            transform: translateY(-5px);
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #fff 30%, #34d399 70%, #60a5fa 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-blur {
+            backdrop-filter: blur(10px);
+            background: rgba(2, 6, 23, 0.8);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .btn-premium {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.1);
+        }
+        .btn-premium:hover {
+            box-shadow: 0 0 35px rgba(16, 185, 129, 0.3);
+            transform: scale(1.02);
+        }
+
+        .star {
+            cursor: pointer;
+            color: #1e293b;
+            transition: transform 0.2s ease, color 0.2s ease;
+        }
+        .star.active { color: #fbbf24; }
+        .star:hover { transform: scale(1.2); }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .reveal { animation: fadeInUp 0.8s ease forwards; }
+
+        tr:hover td { color: #fff; }
+    </style>
+</head>
+
+<body class="text-slate-200">
+
+<div class="mesh-bg"></div>
+
+<nav class="fixed top-0 w-full z-50 nav-blur px-8 md:px-20 py-4 flex justify-between items-center">
+    <h1 class="text-xl font-bold tracking-tight">
+        Health-Mate <span class="text-emerald-400">AI</span>
+    </h1>
+    <a href="{{ url_for('home') }}" class="text-sm font-medium text-slate-400 hover:text-white transition-colors flex items-center gap-2">
+        <i class="fa-solid fa-arrow-left text-xs"></i> Back to Dashboard
+    </a>
+</nav>
+
+<section class="relative pt-32 pb-16 px-6 text-center reveal">
+    <div class="inline-block px-4 py-1.5 mb-4 glass rounded-full text-[10px] font-bold tracking-widest uppercase text-emerald-400">
+        Future of Wellness
+    </div>
+    <h2 class="text-4xl md:text-7xl font-black tracking-tighter leading-tight mb-4">
+        Intelligent Health <br>
+        <span class="gradient-text">Reimagined.</span>
+    </h2>
+    <p class="mt-4 text-slate-400 max-w-2xl mx-auto text-base md:text-lg font-light leading-relaxed">
+        Health-Mate AI combines metabolic science, machine learning, 
+        and adaptive intelligence to deliver personalized nutrition, 
+        performance analytics, and preventive healthcare solutions.
+    </p>
+</section>
+
+<section class="grid md:grid-cols-4 gap-4 px-6 md:px-20 py-8">
+    <div class="glass p-6 rounded-2xl text-center">
+        <h3 class="text-3xl font-extrabold text-white counter" data-target="15000">0</h3>
+        <p class="text-slate-500 text-[10px] font-bold uppercase tracking-widest mt-1">Active Users</p>
+    </div>
+    <div class="glass p-6 rounded-2xl text-center">
+        <h3 class="text-3xl font-extrabold text-white counter" data-target="2300000">0</h3>
+        <p class="text-slate-500 text-[10px] font-bold uppercase tracking-widest mt-1">Meals Logged</p>
+    </div>
+    <div class="glass p-6 rounded-2xl text-center">
+        <h3 class="text-3xl font-extrabold text-white counter" data-target="500000">0</h3>
+        <p class="text-slate-500 text-[10px] font-bold uppercase tracking-widest mt-1">Workouts Completed</p>
+    </div>
+    <div class="glass p-6 rounded-2xl text-center">
+        <h3 class="text-3xl font-extrabold text-emerald-400">4.8★</h3>
+        <p class="text-slate-500 text-[10px] font-bold uppercase tracking-widest mt-1">Average Rating</p>
+    </div>
+</section>
+
+<section class="px-6 md:px-20 py-12 grid md:grid-cols-2 gap-6">
+    <div class="glass p-10 rounded-[2rem] relative overflow-hidden group">
+        <div class="absolute top-0 right-0 p-6 opacity-5 group-hover:scale-110 transition-transform">
+            <i class="fa-solid fa-bullseye text-6xl text-emerald-400"></i>
+        </div>
+        <h3 class="text-xl font-bold mb-4 text-white flex items-center gap-3">
+            <span class="w-6 h-[2px] bg-emerald-500"></span> Our Mission
+        </h3>
+        <p class="text-slate-400 text-base leading-relaxed font-light">
+            To empower individuals through AI-driven health intelligence, 
+            combining metabolic science and adaptive analytics to deliver 
+            personalized wellness strategies with measurable results.
+        </p>
+    </div>
+    <div class="glass p-10 rounded-[2rem] relative overflow-hidden group">
+        <div class="absolute top-0 right-0 p-6 opacity-5 group-hover:scale-110 transition-transform">
+            <i class="fa-solid fa-eye text-6xl text-blue-400"></i>
+        </div>
+        <h3 class="text-xl font-bold mb-4 text-white flex items-center gap-3">
+            <span class="w-6 h-[2px] bg-blue-500"></span> Our Vision
+        </h3>
+        <p class="text-slate-400 text-base leading-relaxed font-light">
+            To build a global AI-powered preventive healthcare ecosystem 
+            that continuously learns, predicts risks, and transforms 
+            how individuals approach nutrition, fitness, and longevity.
+        </p>
+    </div>
+</section>
+
+<section class="px-6 md:px-20 py-12">
+    <div class="mb-8">
+        <h3 class="text-2xl font-bold text-white mb-2">AI Model Transparency</h3>
+        <div class="h-1 w-12 bg-emerald-500"></div>
+    </div>
+
+    <div class="glass rounded-2xl overflow-hidden border border-white/5">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left">
+                <thead class="bg-white/[0.03] text-slate-400 uppercase text-[10px] tracking-[0.2em] font-bold">
+                    <tr>
+                        <th class="p-6">Model</th>
+                        <th class="p-6">Purpose</th>
+                        <th class="p-6">Technique Used</th>
+                        <th class="p-6">Impact</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-white/5 text-sm">
+                    <tr class="hover:bg-white/[0.02] transition-colors">
+                        <td class="p-6 font-semibold text-white">BMI Classification</td>
+                        <td class="p-6 text-slate-400">Body Mass Index analysis & health categorization</td>
+                        <td class="p-6"><span class="px-3 py-1 glass rounded-full text-[9px]">Statistical Formula</span></td>
+                        <td class="p-6 text-emerald-400/80">Defines baseline health structure</td>
+                    </tr>
+                    <tr class="hover:bg-white/[0.02] transition-colors">
+                        <td class="p-6 font-semibold text-white">BMR Metabolic Model</td>
+                        <td class="p-6 text-slate-400">Resting calorie expenditure estimation</td>
+                        <td class="p-6"><span class="px-3 py-1 glass rounded-full text-[9px]">Mifflin-St Jeor Equation</span></td>
+                        <td class="p-6 text-emerald-400/80">Personalized calorie planning</td>
+                    </tr>
+                    <tr class="hover:bg-white/[0.02] transition-colors">
+                        <td class="p-6 font-semibold text-white">Activity Performance</td>
+                        <td class="p-6 text-slate-400">Daily performance scoring & tracking</td>
+                        <td class="p-6"><span class="px-3 py-1 glass rounded-full text-[9px]">Rule-Based Logic</span></td>
+                        <td class="p-6 text-emerald-400/80">Improves habit consistency</td>
+                    </tr>
+                    <tr class="hover:bg-white/[0.02] transition-colors">
+                        <td class="p-6 font-semibold text-white">Adaptive Diet Intelligence</td>
+                        <td class="p-6 text-slate-400">Customized meal recommendations</td>
+                        <td class="p-6"><span class="px-3 py-1 glass rounded-full text-[9px]">Macronutrient Mapping</span></td>
+                        <td class="p-6 text-emerald-400/80">Optimizes nutritional balance</td>
+                    </tr>
+                    <tr class="hover:bg-white/[0.02] transition-colors">
+                        <td class="p-6 font-semibold text-white">Conversational AI</td>
+                        <td class="p-6 text-slate-400">24/7 health interaction & guidance</td>
+                        <td class="p-6"><span class="px-3 py-1 glass rounded-full text-[9px]">NLP Response Engine</span></td>
+                        <td class="p-6 text-emerald-400/80">Instant user support</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<section class="px-6 md:px-20 py-16 bg-white/[0.01]">
+    <div class="text-center mb-12">
+        <h3 class="text-3xl font-bold text-white mb-2">User Experiences</h3>
+        <p class="text-slate-500 text-sm font-medium italic">Validated by thousands of health achievers</p>
+    </div>
+
+    <div id="reviewsContainer" class="grid md:grid-cols-3 gap-6">
+        <div class="glass p-8 rounded-[2rem] flex flex-col justify-between">
+            <div>
+                <div class="flex gap-1 text-yellow-500 text-[10px] mb-4">
+                    <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                </div>
+                <p class="text-white text-base font-medium leading-relaxed mb-6 italic">"The AI accuracy in calorie prediction is beyond impressive."</p>
+            </div>
+            <div class="flex items-center gap-3 pt-4 border-t border-white/5">
+                <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-emerald-500 to-blue-500 flex items-center justify-center font-bold text-[10px]">A</div>
+                <div>
+                    <h4 class="text-xs font-bold text-white">Aisha</h4>
+                    <p class="text-[9px] text-slate-500 uppercase tracking-widest">IT Professional</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="glass p-8 rounded-[2rem] flex flex-col justify-between border-emerald-500/20 shadow-[0_10px_40px_rgba(16,185,129,0.05)]">
+            <div>
+                <div class="flex gap-1 text-yellow-500 text-[10px] mb-4">
+                    <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                </div>
+                <p class="text-white text-base font-medium leading-relaxed mb-6 italic">"It feels like having a personal AI health strategist."</p>
+            </div>
+            <div class="flex items-center gap-3 pt-4 border-t border-white/5">
+                <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-blue-500 to-purple-500 flex items-center justify-center font-bold text-[10px] text-white">R</div>
+                <div>
+                    <h4 class="text-xs font-bold text-white">Rahul</h4>
+                    <p class="text-[9px] text-slate-500 uppercase tracking-widest">Gym Enthusiast</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="glass p-8 rounded-[2rem] flex flex-col justify-between">
+            <div>
+                <div class="flex gap-1 text-yellow-500 text-[10px] mb-4">
+                    <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-regular fa-star"></i>
+                </div>
+                <p class="text-white text-base font-medium leading-relaxed mb-6 italic">"Clean interface, powerful analytics, real results."</p>
+            </div>
+            <div class="flex items-center gap-3 pt-4 border-t border-white/5">
+                <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-emerald-400 to-teal-600 flex items-center justify-center font-bold text-[10px]">M</div>
+                <div>
+                    <h4 class="text-xs font-bold text-white">Meera</h4>
+                    <p class="text-[9px] text-slate-500 uppercase tracking-widest">Student</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="px-6 md:px-20 py-16">
+    <div class="mb-12 text-center md:text-left">
+        <h3 class="text-3xl font-bold text-white mb-2">Reach Out</h3>
+        <p class="text-slate-500 text-sm font-medium">Have questions? Our team of specialists is here to assist.</p>
+    </div>
+    
+    <div class="grid md:grid-cols-3 gap-6">
+        <a href="mailto:support@healthmate.ai" class="glass p-8 rounded-[2rem] group flex items-start gap-5">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 flex items-center justify-center text-emerald-400 group-hover:bg-emerald-500 group-hover:text-white transition-all">
+                <i class="fa-solid fa-envelope text-xl"></i>
+            </div>
+            <div>
+                <h4 class="text-white font-bold mb-1">Email Us</h4>
+                <p class="text-slate-400 text-sm font-light">support@healthmate.ai</p>
+            </div>
+        </a>
+        
+        <div class="glass p-8 rounded-[2rem] group flex items-start gap-5">
+            <div class="w-12 h-12 rounded-2xl bg-blue-500/10 flex items-center justify-center text-blue-400 group-hover:bg-blue-500 group-hover:text-white transition-all">
+                <i class="fa-solid fa-headset text-xl"></i>
+            </div>
+            <div>
+                <h4 class="text-white font-bold mb-1">24/7 AI Chat</h4>
+                <p class="text-slate-400 text-sm font-light">Instant support via dashboard</p>
+            </div>
+        </div>
+        
+        <div class="glass p-8 rounded-[2rem] group flex items-start gap-5">
+            <div class="w-12 h-12 rounded-2xl bg-purple-500/10 flex items-center justify-center text-purple-400 group-hover:bg-purple-500 group-hover:text-white transition-all">
+                <i class="fa-solid fa-location-dot text-xl"></i>
+            </div>
+            <div>
+                <h4 class="text-white font-bold mb-1">Global HQ</h4>
+                <p class="text-slate-400 text-sm font-light">Tech Corridor, Innovation City</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="px-6 md:px-20 py-16">
+    <div class="max-w-3xl mx-auto glass p-10 rounded-[2.5rem] border border-emerald-500/10">
+        <h3 class="text-2xl font-bold text-center mb-8 text-white">Share Your Insight</h3>
+        <form id="reviewForm" class="space-y-6">
+            <div class="grid md:grid-cols-2 gap-6">
+                <div class="space-y-1">
+                    <label class="text-[9px] uppercase tracking-widest font-bold text-slate-500 ml-3">Full Name</label>
+                    <input type="text" id="userName" placeholder="John Doe" 
+                    class="w-full p-4 bg-white/[0.03] rounded-xl border border-white/5 focus:border-emerald-500/50 outline-none transition-all text-sm text-white">
+                </div>
+                <div class="space-y-1">
+                    <label class="text-[9px] uppercase tracking-widest font-bold text-slate-500 ml-3">Rating</label>
+                    <div id="starRating" class="flex items-center h-[54px] gap-3 px-5 glass rounded-xl">
+                        <i class="fa-solid fa-star star" data-value="1"></i>
+                        <i class="fa-solid fa-star star" data-value="2"></i>
+                        <i class="fa-solid fa-star star" data-value="3"></i>
+                        <i class="fa-solid fa-star star" data-value="4"></i>
+                        <i class="fa-solid fa-star star" data-value="5"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="space-y-1">
+                <label class="text-[9px] uppercase tracking-widest font-bold text-slate-500 ml-3">Experience</label>
+                <textarea id="userReview" placeholder="Describe your health journey..." 
+                class="w-full p-4 bg-white/[0.03] rounded-xl border border-white/5 focus:border-emerald-500/50 outline-none transition-all h-28 text-sm text-white"></textarea>
+            </div>
+            <div class="text-center">
+                <button type="submit" class="btn-premium px-10 py-4 bg-emerald-600 text-white rounded-xl font-bold text-xs tracking-widest uppercase hover:bg-emerald-500 transition-all">
+                    Publish Review
+                </button>
+            </div>
+        </form>
+    </div>
+</section>
+
+<section class="text-center py-24 px-6 relative">
+    <div class="absolute inset-0 flex items-center justify-center opacity-10 pointer-events-none">
+        <div class="w-[400px] h-[400px] bg-emerald-500 rounded-full blur-[120px]"></div>
+    </div>
+    <h3 class="text-4xl md:text-5xl font-black mb-8 tracking-tight text-white leading-tight">
+        Ready to Transform <br>Your Health?
+    </h3>
+    <a href="{{ url_for('signup') }}" 
+       class="btn-premium inline-block px-12 py-5 bg-white text-slate-950 rounded-xl text-base font-extrabold hover:scale-105 transition-transform">
+        Get Started Today
+    </a>
+</section>
+
+<footer class="text-center py-12 border-t border-white/5 text-white text-[15px] tracking-widest font-medium uppercase">
+    &copy; 2026 Health-Mate AI. All rights reserved. <br>
+    <span class="text-white mt-1  font-light">Engineered for Human Excellence</span>
+</footer>
+
+<script>
+const observerOptions = { threshold: 0.2 };
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            const counter = entry.target;
+            const target = +counter.getAttribute('data-target');
+            const duration = 1500;
+            const step = target / (duration / 16);
+            let current = 0;
+            const timer = setInterval(() => {
+                current += step;
+                if (current >= target) {
+                    counter.innerText = target.toLocaleString();
+                    clearInterval(timer);
+                } else {
+                    counter.innerText = Math.floor(current).toLocaleString();
+                }
+            }, 16);
+            observer.unobserve(counter);
+        }
+    });
+}, observerOptions);
+
+document.querySelectorAll('.counter').forEach(c => observer.observe(c));
+
+let selectedRating = 0;
+const stars = document.querySelectorAll('.star');
+stars.forEach(star => {
+    star.addEventListener('click', () => {
+        selectedRating = star.getAttribute('data-value');
+        stars.forEach(s => {
+            s.classList.remove('active', 'fa-solid', 'fa-regular');
+            if (s.getAttribute('data-value') <= selectedRating) {
+                s.classList.add('active', 'fa-solid');
+            } else {
+                s.classList.add('fa-regular');
+            }
+        });
+    });
+});
+
+document.getElementById("reviewForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    const name = document.getElementById("userName").value;
+    const review = document.getElementById("userReview").value;
+    if(!name || !review || selectedRating == 0) return;
+
+    let starsHTML = "";
+    for(let i=0; i<5; i++){
+        starsHTML += `<i class="${i < selectedRating ? 'fa-solid' : 'fa-regular'} fa-star text-yellow-500 text-[8px]"></i>`;
+    }
+
+    const reviewCard = `
+        <div class="glass p-8 rounded-[2rem] flex flex-col justify-between reveal">
+            <div>
+                <div class="flex gap-1 mb-4">${starsHTML}</div>
+                <p class="text-white text-base font-medium leading-relaxed mb-6 italic">"${review}"</p>
+            </div>
+            <div class="flex items-center gap-3 pt-4 border-t border-white/5">
+                <div class="w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center font-bold text-[10px] text-white">${name[0].toUpperCase()}</div>
+                <div>
+                    <h4 class="text-xs font-bold text-white">${name}</h4>
+                    <p class="text-[9px] text-slate-500 uppercase tracking-widest">Verified Member</p>
+                </div>
+            </div>
+        </div>
+    `;
+    document.getElementById("reviewsContainer").insertAdjacentHTML('afterbegin', reviewCard);
+    this.reset();
+    stars.forEach(s => { s.classList.remove('active', 'fa-solid'); s.classList.add('fa-regular'); });
+    selectedRating = 0;
+});
+</script>
+
+</body>
+</html>

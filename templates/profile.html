@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bio-Vault | Goal-Oriented Logic</title>
+    <style>
+        :root {
+            --bg: #050505;
+            --metal: #1a1a1c;
+            --accent: #ffaa00; 
+            --safe: #00ff88;
+            --danger: #ff0044;
+            --neutral: #00d2ff;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            font-family: 'Inter', sans-serif;
+            color: #888;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .vault-case {
+            width: 1100px;
+            min-height: 700px;
+            background: var(--metal);
+            border: 4px solid #222;
+            display: grid;
+            grid-template-columns: 400px 1fr;
+            box-shadow: 0 50px 100px #000;
+            position: relative;
+        }
+
+        /* --- THE ENTRY CONSOLE --- */
+        .console {
+            padding: 40px;
+            background: #111;
+            border-right: 4px solid #222;
+        }
+
+        .console h2 {
+            font-size: 10px;
+            letter-spacing: 4px;
+            color: #fff;
+            margin-bottom: 30px;
+            border-bottom: 1px solid #333;
+            padding-bottom: 10px;
+        }
+
+        .input-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .input-box { margin-bottom: 15px; }
+        label { font-size: 9px; text-transform: uppercase; margin-bottom: 6px; display: block; color: #555; }
+
+        input, select {
+            width: 100%;
+            background: #000;
+            border: 1px solid #333;
+            padding: 12px;
+            color: #fff;
+            font-family: 'Courier New', monospace;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        .btn-lock {
+            width: 100%;
+            padding: 18px;
+            background: #222;
+            color: var(--accent);
+            border: 1px solid var(--accent);
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            text-transform: uppercase;
+            transition: 0.3s;
+        }
+
+        .btn-lock:hover { background: var(--accent); color: #000; }
+
+        /* --- THE VAULT DOOR & RING --- */
+        .vault-door {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle at center, #1a1a1c 0%, #050505 100%);
+            position: relative;
+            padding: 40px;
+        }
+
+        .lock-mechanism {
+            width: 280px;
+            height: 280px;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .lock-ring {
+            position: absolute;
+            border: 3px solid #40a034;
+            border-radius: 50%;
+            transition: 1s ease-in-out;
+        }
+
+        .ring-1 { width: 100%; height: 100%; border-top-color: var(--theme-color, #333); animation: spin 10s linear infinite; }
+        .ring-2 { width: 85%; height: 85%; border-bottom-color: var(--theme-color, #333); animation: spin 7s linear infinite reverse; }
+        
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        .bmi-display { text-align: center; z-index: 10; }
+        .bmi-display h1 { font-size: 65px; color: #fff; margin: 0; font-family: 'Courier New', monospace; }
+
+        /* --- SUGGESTION & QUOTE PANELS --- */
+        .info-overlay { width: 90%; }
+
+        .plan-card {
+            background: rgba(0,0,0,0.5);
+            border: 1px solid #333;
+            border-left: 5px solid var(--theme-color, #333);
+            padding: 20px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+
+        .plan-card h3 { 
+            font-size: 14px; 
+            color: var(--theme-color, #d8bb14); 
+            margin: 0 0 10px 0; 
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .plan-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+
+        .detail-item b { color: #aaa; display: block; margin-bottom: 4px; font-size: 10px; }
+
+        .quote-panel {
+            font-style: italic;
+            font-size: 12px;
+            color: var(--accent);
+            border-left: 2px solid var(--accent);
+            padding: 10px 15px;
+            background: rgba(255, 170, 0, 0.05);
+        }
+
+        .history-tag {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            font-size: 9px;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+
+<div class="vault-case">
+
+<!-- LEFT PANEL -->
+<div class="console">
+
+<h2>METRIC_ACQUISITION</h2>
+
+<form method="POST" action="{{ url_for('profile') }}">
+
+<div class="input-box">
+<label>Subject Name</label>
+<input type="text" name="name" value="{{ user.name or '' }}">
+</div>
+
+<div class="input-grid">
+
+<div class="input-box">
+<label>Age</label>
+<input type="number" name="age" value="{{ user.age or '' }}">
+</div>
+
+<div class="input-box">
+<label>Gender</label>
+<select name="gender">
+<option value="Male" {% if user.gender=='Male' %}selected{% endif %}>Male</option>
+<option value="Female" {% if user.gender=='Female' %}selected{% endif %}>Female</option>
+<option value="Other" {% if user.gender=='Other' %}selected{% endif %}>Other</option>
+</select>
+</div>
+
+</div>
+
+<div class="input-grid">
+
+<div class="input-box">
+<label>Height (CM)</label>
+<input type="number" step="0.1" name="height" value="{{ user.height or '' }}">
+</div>
+
+<div class="input-box">
+<label>Weight (KG)</label>
+<input type="number" step="0.1" name="weight" value="{{ user.weight or '' }}">
+</div>
+
+</div>
+
+<button class="btn-lock" type="submit">
+Commit & Analyze
+</button>
+
+</form>
+
+</div>
+
+<!-- RIGHT PANEL -->
+
+<div class="vault-door">
+
+<div class="lock-mechanism">
+
+<div class="lock-ring ring-1"></div>
+<div class="lock-ring ring-2"></div>
+
+<div class="bmi-display">
+
+<span style="font-size: 9px; letter-spacing: 3px;">VAULT_BMI</span>
+
+<h1 id="bmiOut">
+{{ user.bmi if user.bmi else "00.0" }}
+</h1>
+
+<span id="statusOut" style="font-size: 10px; font-weight: bold;">
+
+{% if user.suggested_goal %}
+{{ user.suggested_goal }}
+{% else %}
+STANDBY
+{% endif %}
+
+</span>
+
+</div>
+</div>
+
+<div class="info-overlay">
+
+<div class="plan-card">
+
+<h3 id="planTitle">
+
+{% if user.suggested_goal %}
+Plan: {{ user.suggested_goal }}
+{% else %}
+Awaiting Data...
+{% endif %}
+
+</h3>
+
+<div class="plan-details">
+
+<div class="detail-item">
+<b>NUTRITION STRATEGY</b>
+
+<span>
+
+{% if user.suggested_goal == "Weight Gain" %}
+Caloric surplus with high protein and compound lifts.
+{% elif user.suggested_goal == "Maintain" %}
+Balanced macros with consistent training.
+{% elif user.suggested_goal == "Weight Loss" %}
+Caloric deficit with cardio + resistance training.
+{% else %}
+---
+{% endif %}
+
+</span>
+
+</div>
+
+<div class="detail-item">
+<b>ACTIVITY FOCUS</b>
+
+<span>
+
+{% if user.suggested_goal == "Weight Gain" %}
+Strength training focus.
+{% elif user.suggested_goal == "Maintain" %}
+Mixed training balance.
+{% elif user.suggested_goal == "Weight Loss" %}
+Fat-burning cardio strategy.
+{% else %}
+---
+{% endif %}
+
+</span>
+
+</div>
+
+</div>
+
+</div>
+
+<div class="quote-panel">
+
+<span id="quoteOut">
+
+"{{ daily_quote if daily_quote else 'The vault is locked. Provide biometrics to unlock your strategy.' }}"
+
+</span>
+
+</div>
+
+</div>
+
+<div class="history-tag">
+
+VAULT_STATUS:
+{% if user.profile_completed %}SYNC_OK{% else %}IDLE{% endif %}
+
+</div>
+
+</div>
+
+</div>
+
+</body>
+</html>

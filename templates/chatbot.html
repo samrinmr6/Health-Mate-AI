@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GEMINI // APEX PRO</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --card: rgba(10, 10, 10, 0.4);
+            --border: rgba(255, 255, 255, 0.08);
+            --accent: #d4af37; 
+            --emerald: #059669;
+        }
+
+        body {
+            background: radial-gradient(circle at top right, #114b3b, #042b20 60%);
+            color: #a1a1aa;
+            font-family: 'Inter', sans-serif;
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 280px;
+            background: rgba(2, 10, 8, 0.9);
+            backdrop-filter: blur(30px);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            z-index: 20;
+        }
+
+        /* Enhanced Chat Box Bubbles */
+        .msg-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            position: relative;
+            transition: transform 0.2s ease;
+        }
+
+        .user-msg {
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.08) 0%, rgba(212, 175, 55, 0.02) 100%);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+
+        .gemini-msg {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-bottom-left-radius: 4px;
+        }
+
+        /* Input Container Glow */
+        .input-container {
+            background: rgba(2, 15, 12, 0.9);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            box-shadow: 0 -10px 40px rgba(0,0,0,0.5);
+            transition: all 0.3s ease;
+        }
+
+        .input-container:focus-within {
+            border-color: var(--accent);
+            box-shadow: 0 0 25px rgba(212, 175, 55, 0.1);
+        }
+
+        .btn-premium {
+            background: var(--accent);
+            color: black;
+            font-weight: 700;
+            padding: 8px 18px;
+            border-radius: 10px;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .btn-premium:hover {
+            filter: brightness(1.1);
+            transform: scale(1.02);
+        }
+
+        .serif { font-family: 'Instrument Serif', serif; }
+
+        #toast {
+            position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-100px);
+            background: var(--accent); color: #000;
+            padding: 10px 24px; border-radius: 30px;
+            font-size: 12px; font-weight: 700;
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 100;
+        }
+
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-thumb { background: rgba(212, 175, 55, 0.2); border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+    <div id="toast">Copied to clipboard</div>
+
+    <aside class="sidebar p-6">
+        <div class="flex items-center gap-3 mb-10 px-2">
+            <div class="w-8 h-8 bg-gradient-to-br from-yellow-200 to-yellow-600 rounded-full flex items-center justify-center shadow-lg shadow-yellow-900/20">
+                <div class="w-3 h-3 bg-emerald-950 rounded-full"></div>
+            </div>
+            <span class="text-white font-bold tracking-tighter text-lg">APEX_PRO</span>
+        </div>
+
+        <button onclick="createNewChat()" class="flex items-center justify-between w-full p-4 rounded-xl bg-white/5 border border-white/5 hover:bg-white/10 hover:border-emerald-700 transition-all text-[11px] font-bold uppercase tracking-widest text-zinc-400">
+            <span>New Session</span>
+            <span style="color: var(--accent)">+</span>
+        </button>
+
+        <nav id="history-list" class="flex-1 mt-8 space-y-3 overflow-y-auto pr-2"></nav>
+
+        <div class="mt-auto pt-6 border-t border-zinc-900">
+            <div class="p-4 bg-emerald-950/20 rounded-2xl border border-emerald-900/30">
+                <p class="text-[9px] uppercase tracking-[0.2em] font-black text-emerald-600 mb-2">Emerald Tier Access</p>
+                <div class="h-1 bg-zinc-800 rounded-full overflow-hidden">
+                    <div class="h-full bg-yellow-600 w-full shadow-[0_0_10px_#d4af37]"></div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="flex-1 flex flex-col items-center relative">
+        <header class="w-full h-20 border-b border-zinc-900/50 flex items-center justify-between px-10 bg-black/20 backdrop-blur-xl z-10">
+            <div class="flex flex-col">
+                <span class="text-[9px] font-black text-zinc-600 uppercase tracking-[0.3em]">Neural Workspace</span>
+                <span class="text-white font-medium text-sm" id="current-title">Untitled Session</span>
+            </div>
+            <div class="flex items-center gap-6">
+                <button onclick="exportChat()" class="text-[10px] font-bold uppercase tracking-widest text-zinc-500 hover:text-white transition-colors">Export</button>
+                <button onclick="shareChat()" class="btn-premium">Share Session</button>
+            </div>
+        </header>
+
+        <div id="chat-container" class="w-full max-w-4xl flex-1 overflow-y-auto py-12 px-8 space-y-8">
+            <div id="empty-state" class="text-center py-24">
+                <h2 class="serif text-7xl text-white mb-4 italic opacity-90">The Emerald Standard.</h2>
+                <p class="text-emerald-800 text-xs tracking-[0.4em] uppercase font-bold">Encrypted Intelligence Active</p>
+            </div>
+        </div>
+
+        <footer class="w-full max-w-4xl px-8 pb-10 pt-4">
+            <div id="thinking" class="hidden mb-3 text-[9px] tracking-[0.3em] text-yellow-600 animate-pulse ml-4 uppercase font-black">
+                Synchronizing Logic Pool...
+            </div>
+            <div class="input-container p-2">
+                <div class="flex items-center">
+                    <input type="text" id="user-input" autocomplete="off"
+                        placeholder="Type a premium command..." 
+                        class="flex-1 bg-transparent px-6 py-4 text-white placeholder:text-zinc-700 focus:outline-none text-sm">
+                    <button onclick="handleSend()" class="p-3 mr-1 bg-white/5 rounded-xl text-yellow-600 hover:bg-yellow-600 hover:text-black transition-all">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </footer>
+    </main>
+
+    <script>
+    const API_KEY = "AIzaSyDukZjZ3yfdRQEgbXBYbudcglS9ddjL3jI";
+    // FIXED: Changed gemini-2.5 to gemini-1.5
+    const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${API_KEY}`;
+
+    let threads = JSON.parse(localStorage.getItem('apex_threads_green')) || [];
+    let activeId = localStorage.getItem('apex_active_green');
+
+    const container = document.getElementById('chat-container');
+    const list = document.getElementById('history-list');
+    const input = document.getElementById('user-input');
+
+    window.onload = () => { renderHistory(); if(activeId) renderChat(); };
+
+    function showToast(text) {
+        const toast = document.getElementById('toast');
+        toast.innerText = text;
+        toast.style.transform = 'translateX(-50%) translateY(0)';
+        setTimeout(() => { toast.style.transform = 'translateX(-50%) translateY(-100px)'; }, 3000);
+    }
+
+    function createNewChat() {
+        activeId = Date.now().toString();
+        threads.unshift({ id: activeId, title: "New Session", messages: [] });
+        save(); renderHistory(); renderChat();
+    }
+
+    async function handleSend() {
+        const val = input.value.trim();
+        if(!val) return;
+        if(!activeId) createNewChat();
+
+        addMsg('User', val);
+        input.value = '';
+        document.getElementById('thinking').classList.remove('hidden');
+        renderChat();
+
+        try {
+            const response = await fetch(API_URL, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ contents: [{ parts: [{ text: val }] }] })
+            });
+
+            const data = await response.json();
+
+            if (response.ok && data.candidates) {
+                const aiText = data.candidates[0].content.parts[0].text;
+                addMsg('Gemini', aiText);
+                updateTitle(val);
+            } else {
+                const errorMsg = data.error ? data.error.message : "Handshake Failed";
+                addMsg('System', `Uplink Error: ${errorMsg}`);
+            }
+        } catch (e) {
+            addMsg('System', "Connection Interrupted.");
+        } finally {
+            document.getElementById('thinking').classList.add('hidden');
+            save(); renderChat(); renderHistory();
+        }
+    }
+
+    function addMsg(s, t) {
+        const thread = threads.find(x => x.id === activeId);
+        if(thread) thread.messages.push({ sender: s, text: t, timestamp: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) });
+    }
+
+    function updateTitle(t) {
+        const thread = threads.find(x => x.id === activeId);
+        if(thread && thread.title === "New Session") {
+            thread.title = t.length > 20 ? t.substring(0, 20) + "..." : t;
+            document.getElementById('current-title').innerText = thread.title;
+        }
+    }
+
+    function save() {
+        localStorage.setItem('apex_threads_green', JSON.stringify(threads));
+        localStorage.setItem('apex_active_green', activeId);
+    }
+
+    function renderHistory() {
+        list.innerHTML = threads.map(t => `
+            <div onclick="select('${t.id}')" class="group flex items-center justify-between p-4 rounded-xl cursor-pointer transition-all ${t.id === activeId ? 'bg-emerald-950/40 border border-white/5' : 'hover:bg-white/5'}">
+                <div class="flex flex-col">
+                    <span class="text-[8px] font-black text-yellow-600 uppercase tracking-widest mb-1">Entry</span>
+                    <span class="text-xs truncate font-medium text-white/80">${t.title}</span>
+                </div>
+                <button onclick="del('${t.id}', event)" class="opacity-0 group-hover:opacity-40 hover:!opacity-100 text-lg">×</button>
+            </div>
+        `).join('');
+    }
+
+    function select(id) { activeId = id; save(); renderHistory(); renderChat(); }
+    
+    function del(id, e) {
+        e.stopPropagation();
+        threads = threads.filter(x => x.id !== id);
+        if(activeId === id) activeId = null;
+        save(); renderHistory(); renderChat();
+    }
+
+    function renderChat() {
+        const t = threads.find(x => x.id === activeId);
+        if(!t || t.messages.length === 0) {
+            document.getElementById('current-title').innerText = "Untitled Session";
+            return container.innerHTML = `<div class="text-center py-24"><h2 class="serif text-7xl text-white mb-4 italic opacity-90">The Emerald Standard.</h2><p class="text-emerald-800 text-xs tracking-[0.4em] uppercase font-bold">Encrypted Intelligence Active</p></div>`;
+        }
+        document.getElementById('current-title').innerText = t.title;
+        container.innerHTML = t.messages.map(m => `
+            <div class="flex flex-col ${m.sender === 'User' ? 'items-end' : 'items-start'}">
+                <div class="msg-card ${m.sender === 'User' ? 'user-msg' : 'gemini-msg'} max-w-[80%]">
+                    <div class="flex justify-between items-center mb-3 border-b border-white/5 pb-2">
+                         <p class="text-[9px] font-black uppercase tracking-[0.2em] ${m.sender === 'User' ? 'text-white' : 'text-yellow-600'}">${m.sender}</p>
+                         <p class="text-[8px] text-zinc-600 font-bold">${m.timestamp || ''}</p>
+                    </div>
+                    <div class="text-[14px] leading-relaxed text-zinc-200 font-light">${m.text.replace(/\n/g, '<br>')}</div>
+                </div>
+            </div>
+        `).join('');
+        container.scrollTop = container.scrollHeight;
+    }
+
+    function exportChat() {
+        const t = threads.find(x => x.id === activeId);
+        if(!t || t.messages.length === 0) return;
+        const blob = new Blob([t.messages.map(m => `[${m.sender}]: ${m.text}`).join('\n\n')], { type: 'text/plain' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `Apex_Emerald_Session.txt`;
+        a.click();
+        showToast("Session Exported");
+    }
+
+    function shareChat() {
+        const t = threads.find(x => x.id === activeId);
+        if(!t || t.messages.length === 0) return;
+        navigator.clipboard.writeText(t.messages.map(m => `${m.sender}: ${m.text}`).join('\n\n')).then(() => showToast("Copied to clipboard"));
+    }
+
+    input.addEventListener("keypress", (e) => e.key === "Enter" && handleSend());
+    </script>
+</body>
+</html>

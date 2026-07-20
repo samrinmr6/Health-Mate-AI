@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>NEURAL LINK | Avatar Terminal</title>
+    <style>
+        :root {
+            --neon-blue: #00f2ff;
+            --panel-bg: rgba(0, 15, 20, 0.9);
+            --border-glow: rgba(0, 242, 255, 0.4);
+        }
+
+        body {
+            background-color: #01080b;
+            background-image: 
+                linear-gradient(rgba(0, 242, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 242, 255, 0.05) 1px, transparent 1px);
+            background-size: 50px 50px;
+            color: white;
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .interface-wrapper {
+            display: grid;
+            grid-template-columns: 1.6fr 1fr;
+            width: 1150px;
+            height: 780px;
+            background: var(--panel-bg);
+            border: 1px solid var(--neon-blue);
+            box-shadow: 0 0 50px rgba(0, 0, 0, 1), inset 0 0 30px var(--border-glow);
+            position: relative;
+        }
+
+        .viewport {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-evenly;
+            padding: 40px;
+            border-right: 1px solid rgba(0, 242, 255, 0.3);
+        }
+
+        .header-box h1 {
+            font-size: 2.0rem;
+            letter-spacing: 10px;
+            margin-top: 5%;
+            color: var(--neon-blue);
+            text-shadow: 0 0 20px var(--neon-blue);
+        }
+
+        .hologram-circle {
+            width: 380px;
+            height: 380px;
+            border-radius: 50%;
+            border: 4px solid var(--neon-blue);
+            padding: 5px;
+            box-shadow: 0 0 30px var(--border-glow);
+            overflow: hidden;
+            background: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .hologram-circle img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: top center;
+            border-radius: 50%;
+            image-rendering: high-quality;
+            filter: contrast(1.1) brightness(1.1);
+        }
+
+        .selection-panel {
+            padding: 30px;
+            background: rgba(0, 0, 0, 0.4);
+        }
+
+        /* Logic to hide the panel when locked */
+        .selection-panel.hidden {
+            display: none;
+        }
+
+        .panel-title {
+            color: var(--neon-blue);
+            letter-spacing: 4px;
+            font-size: 1.7rem;
+            margin-top: 15%;
+            margin-bottom: 15px;
+            text-align: center;
+            opacity: 0.7;
+        }
+
+        .unit-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        .unit-card {
+            margin-top: 5%;
+            margin-bottom: 5%;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .unit-circle-frame {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 2px solid rgba(0, 242, 255, 0.2);
+            overflow: hidden;
+            background: #000;
+            transition: 0.3s;
+        }
+
+        .unit-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.4;
+        }
+
+        .unit-card.active .unit-circle-frame {
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 15px var(--neon-blue);
+            border-width: 3px;
+        }
+
+        .unit-card.active img { opacity: 1; }
+
+        .controls {
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        /* Style for the Locked Name Display */
+        #display-name {
+            font-size: 2.5rem;
+            color: white;
+            text-shadow: 0 0 10px var(--neon-blue);
+            margin-bottom: 20px;
+            letter-spacing: 5px;
+            display: none; /* Hidden until locked */
+        }
+
+        .avatar-name-input {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            border: 1px solid var(--neon-blue);
+            color: white;
+            padding: 15px;
+            font-size: 1.2rem;
+            text-align: center;
+            margin-bottom: 20px;
+            outline: none;
+            box-sizing: border-box;
+        }
+
+        .btn-sync {
+            width: 100%;
+            padding: 18px;
+            background: transparent;
+            border: 2px solid var(--neon-blue);
+            color: var(--neon-blue);
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            cursor: pointer;
+            transition: 0.4s;
+        }
+
+        .btn-sync:hover {
+            background: var(--neon-blue);
+            color: black;
+            box-shadow: 0 0 30px var(--neon-blue);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="interface-wrapper" id="main-container">
+        <section class="viewport">
+            <div class="header-box">
+                <h1 id="main-header">CREATE YOUR AVATAR</h1>
+            </div>
+
+            <div class="hologram-circle">
+                <img id="main-display" src="/static/assets/avatar_1.png">
+            </div>
+
+            <div class="controls">
+                <div id="display-name"></div>
+                <input type="text" id="avatar-name" class="avatar-name-input" placeholder="Name Your Avatar">
+                
+                <button id="action-btn" class="btn-sync" onclick="handleAction()">SAVE MY AVATAR</button>
+            </div>
+        </section>
+
+        <aside class="selection-panel" id="side-panel">
+            <div class="panel-title">Available Avatars</div>
+            <div class="unit-grid">
+                <div class="unit-card active" onclick="selectUnit(this, 'avatar_1.png')">
+                    <div class="unit-circle-frame"><img src="/static/assets/avatar_1.png"></div>
+                </div>
+                <div class="unit-card" onclick="selectUnit(this, 'avatar_2.png')">
+                    <div class="unit-circle-frame"><img src="/static/assets/avatar_2.png"></div>
+                </div>
+                <div class="unit-card" onclick="selectUnit(this, 'avatar_3.png')">
+                    <div class="unit-circle-frame"><img src="/static/assets/avatar_3.png"></div>
+                </div>
+                <div class="unit-card" onclick="selectUnit(this, 'avatar_4.png')">
+                    <div class="unit-circle-frame"><img src="/static/assets/avatar_4.png"></div>
+                </div>
+                <div class="unit-card" onclick="selectUnit(this, 'avatar_5.png')">
+                    <div class="unit-circle-frame"><img src="/static/assets/avatar_5.png"></div>
+                </div>
+                <div class="unit-card" onclick="selectUnit(this, 'avatar_6.png')">
+                    <div class="unit-circle-frame"><img src="/static/assets/avatar_6.png"></div>
+                </div>
+            </div>
+        </aside>
+    </div>
+<script>
+
+const hasAvatar = "{{ has_avatar }}";
+const savedName = "{{ avatar_name }}";
+const savedImg = "{{ avatar_img }}";
+
+let isLocked = false;
+
+
+// ✅ PAGE LOAD — restore saved avatar + locked UI
+window.onload = function(){
+
+    if(hasAvatar === "True") {
+
+        // restore saved avatar image
+        if(savedImg && savedImg !== "None"){
+            document.getElementById("main-display").src = savedImg;
+        }
+
+        // apply locked design
+        applyLockedUI(savedName);
+    }
+}
+
+
+// ✅ BUTTON ACTION
+function handleAction() {
+
+    if (!isLocked) {
+        lockAvatar();
+    } else {
+        unlockAvatar();
+    }
+}
+
+
+// ✅ SAVE + LOCK
+function lockAvatar() {
+
+    const nameInput = document.getElementById('avatar-name');
+    const img = document.getElementById('main-display').src;
+
+    if (!nameInput.value.trim()) {
+        alert("Enter avatar name");
+        return;
+    }
+
+    fetch("/save_avatar", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            name: nameInput.value,
+            img: img
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+
+        if(data.status === "success") {
+
+            // apply locked UI after saving
+            applyLockedUI(nameInput.value);
+
+        } else {
+            alert("Save failed");
+        }
+
+    })
+    .catch(err => {
+        console.log(err);
+        alert("Server error");
+    });
+}
+
+
+// ✅ APPLY LOCKED DESIGN
+function applyLockedUI(name) {
+
+    const nameInput = document.getElementById('avatar-name');
+    const nameDisplay = document.getElementById('display-name');
+    const sidePanel = document.getElementById('side-panel');
+    const mainContainer = document.getElementById('main-container');
+    const actionBtn = document.getElementById('action-btn');
+    const header = document.getElementById('main-header');
+
+    nameDisplay.innerText = name.toUpperCase();
+
+    nameInput.style.display = 'none';
+    nameDisplay.style.display = 'block';
+    sidePanel.style.display = 'none';
+
+    header.innerText = "AVATAR LOCKED";
+    actionBtn.innerText = "EDIT AVATAR";
+
+    mainContainer.style.gridTemplateColumns = "1fr";
+
+    isLocked = true;
+}
+
+
+// ✅ UNLOCK EDIT MODE
+function unlockAvatar() {
+
+    const nameInput = document.getElementById('avatar-name');
+    const nameDisplay = document.getElementById('display-name');
+    const sidePanel = document.getElementById('side-panel');
+    const mainContainer = document.getElementById('main-container');
+    const actionBtn = document.getElementById('action-btn');
+    const header = document.getElementById('main-header');
+
+    nameInput.style.display = 'block';
+    nameDisplay.style.display = 'none';
+    sidePanel.style.display = 'block';
+
+    header.innerText = "CREATE YOUR AVATAR";
+    actionBtn.innerText = "SAVE MY AVATAR";
+
+    mainContainer.style.gridTemplateColumns = "1.6fr 1fr";
+
+    isLocked = false;
+}
+
+
+// ✅ SELECT AVATAR
+function selectUnit(element, imgName) {
+
+    if (isLocked) return; // prevent change when locked
+
+    document.getElementById('main-display').src =
+        '/static/assets/' + imgName;
+
+    document.querySelectorAll('.unit-card')
+        .forEach(card => card.classList.remove('active'));
+
+    element.classList.add('active');
+}
+
+</script>
+
+    
+</body>
+</html>

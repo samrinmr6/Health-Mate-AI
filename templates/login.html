@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HEALTH-MATE.AI | Login Node</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@700&family=Inter:wght@300;400;600&family=JetBrains+Mono&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --neon-green:#00ff88;
+    --deep-space:#050505;
+    --alert-red:#ff4444;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+
+body{
+    background-color:var(--deep-space);
+    background-image:
+        radial-gradient(at 0% 0%, rgba(153,42,75,0.15) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(4, 132, 252, 0.15) 0px, transparent 50%),
+        url("{{ url_for('static', filename='bg.jpeg') }}");
+    background-size:cover;
+    background-position:center;
+    background-attachment:fixed;
+    height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:'Inter',sans-serif;
+    overflow:hidden;
+    color:white;
+}
+
+body::after{
+    content:"";
+    position:absolute;
+    width:150%;
+    height:150%;
+     background: radial-gradient(circle at top right, #08e94b, #04bfe0 60%);
+    animation:rotate 15s linear infinite;
+    opacity:0.1;
+    z-index:0;
+}
+
+@keyframes rotate{
+    from{transform:rotate(0deg);}
+    to{transform:rotate(360deg);}
+}
+
+.main-wrapper{
+    position:relative;
+    z-index:10;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:1.5rem;
+    width:100%;
+    max-width:450px;
+}
+
+.title-block h1{
+    font-size:2.5rem;
+    text-transform:uppercase;
+    background:linear-gradient(to bottom,#fff 40%,rgba(255,255,255,0.2));
+    background-clip:text;
+    -webkit-text-fill-color:transparent;
+}
+
+.action-dock{
+    background:rgba(10,10,10,0.8);
+    backdrop-filter:blur(25px) saturate(180%);
+    padding:2.5rem;
+    border-radius:40px;
+    border:1px solid rgba(255,255,255,0.1);
+    width:100%;
+    box-shadow:0 40px 100px rgba(0,0,0,0.8);
+}
+
+.input-group{
+    margin-bottom:1.5rem;
+}
+
+.input-group label{
+    color:var(--neon-green);
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:2px;
+    margin-bottom:8px;
+    display:block;
+}
+
+.field-box{
+    position:relative;
+    display:flex;
+    align-items:center;
+}
+
+input{
+    width:100%;
+    background:rgba(255,255,255,0.05);
+    border:1px solid rgba(255,255,255,0.1);
+    padding:1rem 1.2rem;
+    border-radius:15px;
+    color:white;
+    font-size:1rem;
+    outline:none;
+}
+
+input:focus{
+    border-color:var(--neon-green);
+    background:rgba(255,255,255,0.08);
+}
+
+.pass-toggle{
+    position:absolute;
+    right:15px;
+    font-size:10px;
+    color:var(--neon-green);
+    cursor:pointer;
+    font-weight:700;
+}
+
+.error-msg{
+    color:var(--alert-red);
+    font-size:11px;
+    margin-top:10px;
+}
+
+.btn-login{
+    width:100%;
+    background:var(--neon-green);
+    color:#000;
+    padding:1.2rem;
+    border-radius:100px;
+    font-weight:700;
+    text-transform:uppercase;
+    border:none;
+    cursor:pointer;
+    margin-top:1rem;
+}
+
+.signup-note{
+    text-align:center;
+    margin-top:1.8rem;
+    color:rgba(255,255,255,0.4);
+}
+
+.signup-note a{
+    color:#fff;
+    text-decoration:none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="main-wrapper">
+
+<div class="title-block">
+<h1>LOGIN</h1>
+</div>
+
+<div class="action-dock">
+
+<form method="POST" action="{{ url_for('login') }}">
+
+<div class="input-group">
+<label>EMAIL</label>
+<input type="email" name="email" placeholder="Email Address" required>
+</div>
+
+<div class="input-group">
+<label>PASSWORD</label>
+<div class="field-box">
+<input type="password" name="password" id="password" placeholder="Password" required>
+<span class="pass-toggle" onclick="togglePassword('password', this)">Show</span>
+</div>
+</div>
+
+{% with messages = get_flashed_messages() %}
+{% if messages %}
+<span class="error-msg">! AUTH_FAILURE: {{ messages[0] }}</span>
+{% endif %}
+{% endwith %}
+
+<button type="submit" class="btn-login">
+Authorize Entry
+</button>
+
+</form>
+
+<div class="signup-note">
+New To Our Family?
+<a href="{{ url_for('signup') }}">Sign-Up</a>
+</div>
+
+</div>
+</div>
+
+<script>
+function togglePassword(id, el){
+    const pwd=document.getElementById(id);
+    if(pwd.type==="password"){
+        pwd.type="text";
+        el.innerText="Hide";
+    }else{
+        pwd.type="password";
+        el.innerText="Show";
+    }
+}
+</script>
+
+</body>
+</html>

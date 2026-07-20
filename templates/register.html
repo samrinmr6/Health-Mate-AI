@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HEALTH-MATE.AI | Register</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@700&family=Inter:wght@300;400;600&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-green: #00ff88;
+            --deep-space: #050505;
+            --alert-red: #ff4444;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--deep-space);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(238, 17, 83, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(6, 128, 241, 0.15) 0px, transparent 50%),
+                url("{{ url_for('static', filename='bg4.jpeg') }}");
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+            color: white;
+        }
+
+        body::after {
+            content: "";
+            position: absolute;
+            width: 150%;
+            height: 150%;
+            background: radial-gradient(circle at top right, #08e94b, #04bfe0 60%);
+            animation: rotate 15s linear infinite;
+            opacity: 0.1;
+            z-index: 0;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .main-wrapper {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+            width: 100%;
+            max-width: 450px;
+        }
+
+        .title-block h1 {
+            font-family: 'Syncopate', sans-serif;
+            font-size: 2.5rem;
+            margin-top: 15%;
+            margin-bottom: -5%;
+            letter-spacing: -1px;
+            text-transform: uppercase;
+            background: linear-gradient(to bottom, #fff 40%, rgba(255,255,255,0.2));
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .action-dock {
+            background: rgba(10, 10, 10, 0.85);
+            backdrop-filter: blur(25px) saturate(180%);
+            padding: 2.5rem;
+            border-radius: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            width: 100%;
+            box-shadow: 0 40px 100px rgba(0,0,0,0.8);
+        }
+
+        .input-group {
+            margin-bottom: 1.2rem;
+            position: relative;
+        }
+
+        .input-group label {
+            display: block;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--neon-green);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .field-box {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        input {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 1rem 1.2rem;
+            border-radius: 15px;
+            color: white;
+            font-size: 1rem;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input:focus { border-color: var(--neon-green); background: rgba(255,255,255,0.08); }
+
+        .pass-toggle {
+            position: absolute;
+            right: 15px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            color: var(--neon-green);
+            cursor: pointer;
+            text-transform: uppercase;
+            user-select: none;
+            font-weight: 700;
+        }
+
+        .msg {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 9px;
+            margin-top: 5px;
+            display: block;
+            text-transform: uppercase;
+            min-height: 12px;
+        }
+
+        .err { color: var(--alert-red); }
+        .ok { color: var(--neon-green); }
+
+        .btn-signup {
+            width: 100%;
+            background: var(--neon-green);
+            color: #000;
+            padding: 1.2rem;
+            border-radius: 100px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 700;
+            text-transform: uppercase;
+            border: none;
+            cursor: pointer;
+            transition: 0.4s;
+            margin-top: 0%;
+        }
+
+        .btn-signup:disabled { background: #222; color: #555; cursor: not-allowed; }
+
+        .btn-signup:hover:not(:disabled) {
+            transform: scale(1.02);
+            box-shadow: 0 0 30px rgba(0, 255, 136, 0.4);
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 15px;
+            color:rgba(255,255,255,0.4);
+        }
+
+        .login-link a {
+            text-decoration: none;
+            color: #ffffff;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="main-wrapper">
+        <div class="title-block">
+            <h1>REGISTER</h1>
+        </div>
+
+        <div class="action-dock">
+            <form method="POST" action="{{ url_for('signup') }}">
+    <div class="input-group">
+        <label>USERNAME</label>
+        <input type="text" name="username" placeholder="Full Name" required>
+    </div>
+
+    <div class="input-group">
+        <label>EMAIL</label>
+        <input type="email" name="email" placeholder="Email Address" required>
+    </div>
+
+    <div class="input-group">
+        <label>PASSWORD</label>
+        <div class="field-box">
+            <input type="password" id="pass" name="password" 
+                   placeholder="Enter Password" required onkeyup="validate()">
+            <span class="pass-toggle" onclick="toggle('pass', this)">Show</span>
+        </div>
+        <span id="p-err" class="msg"></span>
+    </div>
+
+    <div class="input-group">
+        <label>CONFIRM PASSWORD</label>
+        <div class="field-box">
+            <input type="password" id="conf" name="confirm_password" 
+                   placeholder="Confirm password" required onkeyup="validate()">
+            <span class="pass-toggle" onclick="toggle('conf', this)">Show</span>
+        </div>
+        <span id="m-err" class="msg"></span>
+    </div>
+
+    <button type="submit" class="btn-signup" id="subBtn">
+        SIGN UP
+    </button>
+    <div class="login-link">
+        Already a Member?
+        <a href="/login">Login</a>
+    </div>
+</form>
+
+<script>
+    function validate() {
+        const p = document.getElementById('pass').value;
+        const c = document.getElementById('conf').value;
+        const pMsg = document.getElementById('p-err');
+        const mMsg = document.getElementById('m-err');
+
+        const hasSym = /[!@#$%^&*(),.?":{}|<>]/.test(p);
+
+        // Visual feedback only - no longer blocks the button
+        if (p.length > 0) {
+            if (p.length < 7 || !hasSym) {
+                pMsg.innerText = "× Note: Password is weak";
+                pMsg.className = "msg err";
+            } else {
+                pMsg.innerText = "✓ Password Strong";
+                pMsg.className = "msg ok";
+            }
+        }
+
+        if (c.length > 0) {
+            if (p !== c) {
+                mMsg.innerText = "× Keys do not match";
+                mMsg.className = "msg err";
+            } else {
+                mMsg.innerText = "✓ Password Confirmed";
+                mMsg.className = "msg ok";
+            }
+        }
+    }
+    
+function toggle(inputId, btn) {
+
+    const input = document.getElementById(inputId);
+
+    if (input.type === "password") {
+        input.type = "text";
+        btn.innerText = "Hide";
+    } else {
+        input.type = "password";
+        btn.innerText = "Show";
+    }
+
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plan History</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Deep Premium Radial Gradient */
+        .premium-gradient-bg {
+            background: radial-gradient(circle at top right, #062c21, #094a4e 60%);
+            background-attachment: fixed;
+        }
+
+        /* Brightened Crystal Card for Black Text Contrast */
+        .crystal-card {
+            background: rgba(255, 255, 255, 0.85); /* Increased opacity for text legibility */
+            backdrop-filter: blur(12px) saturate(150%);
+            -webkit-backdrop-filter: blur(12px) saturate(150%);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+
+        .premium-shadow:hover {
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.3);
+            transform: translateY(-8px);
+        }
+
+        /* Solid Black Typography Class */
+        .text-black-premium {
+            color: #000000 !important;
+        }
+
+        .text-dark-slate {
+            color: #1a202c;
+        }
+    </style>
+</head>
+
+<body class="premium-gradient-bg min-h-screen font-sans">
+
+<div class="max-w-6xl mx-auto py-16 px-6">
+
+    <div class="flex flex-col md:flex-row justify-between items-center mb-16 text-center md:text-left">
+        <div>
+            <h1 class="text-5xl font-black tracking-tight text-white">
+                Plan <span class="text-emerald-400">History</span>
+            </h1>
+            <div class="h-1.5 w-24 bg-emerald-400 mt-4 mx-auto md:mx-0 rounded-full"></div>
+        </div>
+        <div class="mt-6 md:mt-0">
+            <p class="text-emerald-100/60 font-medium italic">"The best way to predict the future is to create it."</p>
+        </div>
+    </div>
+
+    {% if plans %}
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-10">
+
+        {% for plan in plans %}
+        <div class="crystal-card group relative rounded-[2.5rem] p-8 transition-all duration-500 premium-shadow">
+            
+            <div class="flex flex-col mb-8">
+                <div class="flex justify-between items-start">
+                    <h2 class="text-2xl font-black text-black-premium leading-tight">
+                        {{ plan.plan_name }}
+                    </h2>
+                    <span class="ml-2 px-4 py-1.5 text-[10px] font-black uppercase tracking-widest rounded-full 
+                        {% if plan.status == 'Active' %}
+                            bg-emerald-600 text-white
+                        {% elif plan.status == 'Completed' %}
+                            bg-black text-white
+                        {% else %}
+                            bg-rose-600 text-white
+                        {% endif %}
+                     shadow-md">
+                        {{ plan.status }}
+                    </span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4 mb-10">
+                <div class="flex items-center gap-4 bg-black/5 p-4 rounded-2xl border border-black/5">
+                    <div class="p-2.5 bg-black rounded-xl shadow-sm text-white">
+                        <i data-lucide="calendar-days" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <p class="text-[10px] font-black text-black/40 uppercase tracking-tighter">Timeline</p>
+                        <p class="text-sm font-bold text-black-premium">{{ plan.start_date }} – {{ plan.end_date }}</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-4 bg-black/5 p-4 rounded-2xl border border-black/5">
+                    <div class="p-2.5 bg-black rounded-xl shadow-sm text-amber-400">
+                        <i data-lucide="timer" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <p class="text-[10px] font-black text-black/40 uppercase tracking-tighter">Intensity</p>
+                        <p class="text-sm font-bold text-black-premium">{{ plan.duration_weeks }} Week Cycle</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <a href="{{ url_for('edit_plan', plan_id=plan.id) }}"
+                   class="flex-1 text-center py-4 bg-black text-white font-black rounded-2xl hover:bg-emerald-700 transition-all shadow-xl active:scale-95">
+                   VIEW DETAILS
+                </a>
+
+                <a href="{{ url_for('delete_plan', plan_id=plan.id) }}"
+                   onclick="return confirm('Are you sure?')"
+                   class="p-4 bg-white border-2 border-black text-black rounded-2xl hover:bg-rose-500 hover:text-white hover:border-rose-500 transition-all shadow-sm">
+                   <i data-lucide="trash-2" class="w-5 h-5"></i>
+                </a>
+            </div>
+
+        </div>
+        {% endfor %}
+
+    </div>
+    {% else %}
+
+        <div class="crystal-card max-w-lg mx-auto mt-20 p-12 text-center rounded-[3rem]">
+            <div class="inline-flex p-6 bg-black rounded-full mb-6">
+                <i data-lucide="plus-circle" class="w-12 h-12 text-white"></i>
+            </div>
+            <h2 class="text-3xl font-black text-black-premium mb-4">The Canvas is Empty</h2>
+            <p class="text-black/60 mb-8 font-medium leading-relaxed">
+                Every great legacy begins with a single entry. Start crafting your personalized plan today.
+            </p>
+            <a href="home" class="px-8 py-4 bg-black text-white font-black rounded-2xl shadow-2xl hover:bg-emerald-700 transition-all">
+                CREATE NEW PLAN
+            </a>
+        </div>
+
+    {% endif %}
+
+</div>
+
+<script>
+    lucide.createIcons();
+</script>
+
+</body>
+</html>

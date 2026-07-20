@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neural Nexus | Command Center</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@700&family=Outfit:wght@200;400;900&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --neon-blue: #00f2ff;
+            --neon-purple: #bc13fe;
+            --locked-red: #ff3e3e;
+            --neon-green: #00ff88; /* Added for recommended state */
+            --glass: rgba(255, 255, 255, 0.03);
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            margin: 0;
+            background: #050508;
+            color: white;
+            font-family: 'Outfit', sans-serif;
+            overflow: hidden;
+            min-height: 100vh;
+            background-image: radial-gradient(circle at 50% 50%, #1e1e58 0%, #050508 100%);
+        }
+
+        /* 1. TOP BAR & LOGO */
+        .top-bar {
+            height: 80px;
+            padding: 0 40px;
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo-wrapper { display: flex; align-items: center; gap: 15px; }
+        .main-logo { height: 45px; width: auto; filter: drop-shadow(0 0 8px var(--neon-blue)); image-rendering: -webkit-optimize-contrast; }
+
+        /* 2. PROFILE ALERT */
+        .nav-icons { display: flex; gap: 30px; align-items: center; }
+        .nav-icons i { font-size: 20px; color: rgba(255,255,255,0.6); cursor: pointer; transition: 0.3s; }
+        .nav-icons i:hover { color: var(--neon-blue); }
+        .profile-wrapper { position: relative; display: flex; align-items: center; }
+        .profile-btn { color: var(--neon-blue) !important; font-size: 28px !important; }
+
+        .profile-alert {
+            position: absolute; top: 55px; left: 50%; transform: translateX(-50%);
+            width: 200px; background: var(--locked-red); color: white;
+            padding: 10px; font-size: 10px; font-weight: 800; border-radius: 6px;
+            text-transform: uppercase; box-shadow: 0 10px 30px rgba(0,0,0,0.6); z-index: 200; text-align: center;
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .profile-alert::after {
+            content: ''; position: absolute; top: -8px; left: 50%; transform: translateX(-50%);
+            border-left: 8px solid transparent; border-right: 8px solid transparent; border-bottom: 8px solid var(--locked-red);
+        }
+
+        /* 3. BROADCAST BOX */
+        .broadcast-container {
+            max-width: 650px; margin: 40px auto 30px; padding: 22px 40px;
+            background: linear-gradient(180deg, rgba(188, 19, 254, 0.1), transparent);
+            border: 1px solid var(--border); border-radius: 15px; text-align: center; position: relative;
+        }
+        .broadcast-label {
+            font-family: 'Syncopate', sans-serif; font-size: 9px; color: var(--neon-purple); letter-spacing: 4px;
+            position: absolute; top: -10px; left: 50%; transform: translateX(-50%); background: #0b0b15; padding: 0 12px;
+        }
+        .quote-text { font-size: 22px; font-weight: 200; margin: 0; font-style: italic; color: #efefef; }
+
+        /* 4. PLAN NODES */
+        .options-section { display: flex; gap: 40px; justify-content: center; padding: 20px; }
+        .plan-node { width: 170px; text-align: center; position: relative; transition: 0.4s ease; }
+        .circle-wrapper {
+            width: 170px; height: 170px; border-radius: 50%; overflow: hidden;
+            border: 2px solid var(--border); position: relative; background: #000;
+            transition: 0.4s ease;
+        }
+        .circle-wrapper img { width: 100%; height: 100%; object-fit: cover; opacity: 0.2; transition: 0.4s; }
+        
+        .lock-overlay {
+            position: absolute; inset: 0; background: rgba(0,0,0,0.7);
+            display: flex; flex-direction: column; align-items: center; justify-content: center; backdrop-filter: blur(4px);
+            transition: 0.4s ease;
+        }
+        .lock-overlay i { font-size: 32px; color: var(--locked-red); margin-bottom: 8px; }
+        .lock-overlay span { font-size: 8px; font-family: 'Syncopate'; color: var(--locked-red); }
+        .plan-node h3 { margin-top: 15px; font-family: 'Syncopate'; font-size: 10px; color: rgba(255,255,255,0.4); letter-spacing: 2px; }
+
+        /* --- NEW: RECOMMENDED STATE STYLES --- */
+        .plan-node.recommended { cursor: pointer; }
+        .plan-node.recommended .lock-overlay { opacity: 0; pointer-events: none; }
+        .plan-node.recommended .circle-wrapper { border-color: var(--neon-green); box-shadow: 0 0 25px rgba(0, 255, 136, 0.3); }
+        .plan-node.recommended .circle-wrapper img { opacity: 0.8; }
+        .plan-node.recommended h3 { color: var(--neon-green); text-shadow: 0 0 10px var(--neon-green); }
+        
+        /* Floating label for recommended plan */
+        .plan-node.recommended::before {
+            content: 'RECOMMENDED';
+            position: absolute; top: -15px; width: 100%; left: 0;
+            font-family: 'Syncopate'; font-size: 8px; color: var(--neon-green);
+            letter-spacing: 2px; z-index: 10;
+        }
+
+        /* 5. AVATAR & CHATBOT UNITS */
+        .unit-container { position: fixed; bottom: 40px; display: flex; align-items: center; gap: 20px; z-index: 1000; }
+        .left-unit { left: 40px; }
+        .right-unit { right: 40px; flex-direction: row-reverse; }
+        .hex-frame {
+            width: 115px; height: 130px; background: var(--neon-blue);
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            display: flex; align-items: center; justify-content: center;
+            animation: breathe 4s infinite ease-in-out; cursor: pointer;
+        }
+        .hex-inner {
+            width: 94%; height: 96%; background: #050508;
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            display: flex; align-items: center; justify-content: center; overflow: hidden;
+        }
+        .hex-inner img { width: 100%; height: 100%; object-fit: cover; image-rendering: -webkit-optimize-contrast; filter: contrast(1.1) brightness(1.1); }
+        .message-box { background: rgba(0, 242, 255, 0.08); border-left: 2px solid var(--neon-blue); padding: 10px 15px; backdrop-filter: blur(10px); animation: slideIn 0.8s ease-out; }
+        .right-unit .message-box { border-left: none; border-right: 2px solid var(--neon-blue); text-align: right; }
+        .unit-message { display: block; font-family: 'Syncopate'; font-size: 9px; color: white; letter-spacing: 1.5px; line-height: 1.4; }
+
+        /* 6. ROBOT SENTINEL */
+        .robot-sentinel { width: 100px; height: 100px; cursor: pointer; animation: floatRobot 4s infinite ease-in-out; }
+        .robot-head {
+            width: 75px; height: 85px; background: linear-gradient(145deg, #f0f0f0, #777);
+            border-radius: 40% 40% 45% 45%; position: relative;
+            box-shadow: inset -4px -4px 12px rgba(0,0,0,0.5), 0 20px 30px rgba(0,0,0,0.5); margin: 0 auto;
+        }
+        .robot-visor { position: absolute; top: 24px; left: 8px; right: 8px; height: 14px; background: #0a0a0a; border-radius: 20px; overflow: hidden; display: flex; align-items: center; }
+        .visor-glow { width: 35px; height: 4px; background: var(--neon-blue); box-shadow: 0 0 15px var(--neon-blue); animation: scan 2s infinite linear; }
+        
+        /* ANIMATIONS */
+        @keyframes breathe { 0%, 100% { transform: scale(1); filter: drop-shadow(0 0 5px var(--neon-blue)); } 50% { transform: scale(1.03); filter: drop-shadow(0 0 15px var(--neon-blue)); } }
+        @keyframes scan { 0% { transform: translateX(-50px); } 100% { transform: translateX(80px); } }
+        @keyframes floatRobot { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+        @keyframes popIn { 0% { transform: translateX(-50%) scale(0.8) translateY(-10px); opacity: 0; } 100% { transform: translateX(-50%) scale(1) translateY(0); opacity: 1; } }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: translateX(0); } }
+      /* 1. Hide button by default */
+.diet-chart-btn {
+    margin-top: 15px;
+    padding: 10px 18px;
+    background: rgba(0, 255, 136, 0.1);
+    border: 1px solid var(--neon-green);
+    color: var(--neon-green);
+    font-family: 'Syncopate', sans-serif;
+    font-size: 9px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.3s ease;
+    animation: fadeInButton 0.8s ease forwards;
+}
+
+.diet-chart-btn:hover {
+    background: var(--neon-green);
+    color: #000;
+    box-shadow: 0 0 20px rgba(0, 255, 136, 0.4);
+}
+
+@keyframes fadeInButton {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+    </style>
+</head>
+<body>
+
+    <nav class="top-bar">
+        <div class="logo-wrapper">
+            <img src="{{ url_for('static', filename='logo.png') }}" alt="Nexus Logo" class="main-logo">
+        </div>
+        <div class="nav-icons">
+            <a href="{{ url_for('admin')}}">
+             <i class="fa-solid fa-globe"></i>   
+            </a>
+            <a href="{{ url_for('performance') }}">
+            <i class="fa-solid fa-chart-line" title="Performance"></i></a>
+            <div class="profile-wrapper">
+                <a href="/profile"><i class="fa-solid fa-circle-user profile-btn"></i></a>
+                {% if not profile_completed %}
+                <div class="profile-alert">
+                    <i class="fa-solid fa-triangle-exclamation"></i> Complete Profile to Unlock Plans
+                </div>
+                {% endif %}
+            </div>
+            <div class="settings-wrapper" style="position: relative;">
+    
+    <!-- SETTINGS BUTTON -->
+    <i class="fa-solid fa-sliders" 
+       id="settingsBtn" 
+       title="Settings"
+       style="cursor:pointer;"></i>
+
+    <!-- DROPDOWN MENU -->
+    <div id="settingsMenu"
+         style="
+            position:absolute;
+            top:45px;
+            right:0;
+            width:180px;
+            background: rgba(10,10,20,0.95);
+            border:1px solid var(--border);
+            backdrop-filter: blur(20px);
+            border-radius:10px;
+            padding:10px;
+            display:none;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.6);
+            z-index:999;
+         ">
+
+        <a href="{{ url_for('history') }}"
+           style="display:block;padding:8px;color:white;text-decoration:none;font-size:12px;">
+           <i class="fa-solid fa-clock-rotate-left"></i> History
+        </a>
+
+        <a href="{{ url_for('about') }}"
+           style="display:block;padding:8px;color:white;text-decoration:none;font-size:12px;">
+           <i class="fa-solid fa-circle-info"></i> About
+        </a>
+
+        <a href="{{ url_for('logout') }}"
+           style="display:block;padding:8px;color:#ff3e3e;text-decoration:none;font-size:12px;">
+           <i class="fa-solid fa-right-from-bracket"></i> Logout
+        </a>
+
+    </div>
+</div>
+        </div>
+    </nav>
+
+    <section class="message-box">
+        {% with messages = get_flashed_messages() %}
+  {% if messages %}
+    <div class="flash-message">
+      {% for msg in messages %}
+        <p>{{ msg }}</p>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+    </section>
+
+    <section class="broadcast-container">
+        <span class="broadcast-label">SYSTEM_BROADCAST</span>
+        <p class="quote-text">“{{ daily_quote if daily_quote else 'Synchronizing neural pathways for peak performance.' }}”</p>
+    </div>
+    </section>
+
+    <main class="options-section">
+    <div class="plan-node {% if profile_completed and recommended_goal=='gain' %}recommended{% endif %}"
+         data-url="{{ url_for('gain') }}"
+         onclick="handleGate(this)">
+
+        <div class="circle-wrapper">
+            {% if not (profile_completed and recommended_goal=='gain') %}
+            <div class="lock-overlay">
+                <i class="fa-solid fa-lock"></i>
+                <span>LOCKED</span>
+            </div>
+            {% endif %}
+
+            <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&q=80&w=200" alt="Weight Gain">
+        </div>
+
+        <h3>WEIGHT GAIN</h3>
+
+        {% if profile_completed and recommended_goal=='gain' and timeline_set %}
+        <a href="{{ url_for('gain_diet') }}" class="diet-chart-btn">
+    GET DIET CHART
+</a>
+
+
+
+        {% endif %}
+    </div>
+
+    <div class="plan-node {% if profile_completed and recommended_goal=='loss' %}recommended{% endif %}"
+         data-url="{{ url_for('loss') }}"
+         onclick="handleGate(this)">
+
+        <div class="circle-wrapper">
+            {% if not (profile_completed and recommended_goal=='loss') %}
+            <div class="lock-overlay">
+                <i class="fa-solid fa-lock"></i>
+                <span>LOCKED</span>
+            </div>
+            {% endif %}
+
+            <img src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&q=80&w=200" alt="Weight Loss">
+        </div>
+
+        <h3>WEIGHT LOSS</h3>
+
+        {% if profile_completed and recommended_goal=='loss' and timeline_set %}
+        <a href="{{ url_for('loss_diet') }}" class="diet-chart-btn">
+    GET DIET CHART
+</a>
+        {% endif %}
+    </div>
+
+    <div class="plan-node {% if profile_completed and recommended_goal=='maintain' %}recommended{% endif %}"
+         data-url="{{ url_for('maintain') }}"
+         onclick="handleGate(this)">
+
+        <div class="circle-wrapper">
+            {% if not (profile_completed and recommended_goal=='maintain') %}
+            <div class="lock-overlay">
+                <i class="fa-solid fa-lock"></i>
+                <span>LOCKED</span>
+            </div>
+            {% endif %}
+
+            <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&q=80&w=200" alt="Maintain">
+        </div>
+
+        <h3>MAINTAIN</h3>
+
+        {% if profile_completed and recommended_goal=='maintain' and timeline_set %}
+        <a href="{{ url_for('maintain_diet') }}" class="diet-chart-btn">
+    GET DIET CHART
+</a>
+        {% endif %}
+        
+</main>
+{% if active_plan and streak_days > 0 %}
+<section class="broadcast-container">
+    <span class="broadcast-label">🔥🔥STREAKS🔥🔥</span>
+
+    <div class="streak-box">
+        🔥 Streak: DAY {{ streak_days }}
+    </div>
+</section>
+{% endif %}
+
+
+
+    <div class="unit-container left-unit">
+        <div class="hex-frame">
+            <div class="hex-inner">
+               <a href="{{ url_for('avatar_lab') }}" class="avatar-icon-link">
+                    <img src="{{ url_for('static', filename='avatar_v2.png') }}" alt="Avatar Lab">
+                </a>
+            </div>
+        </div>
+        <div class="message-box">
+            <span class="unit-message">CREATE YOUR OWN<br>AVATAR</span>
+        </div>
+    </div>
+
+    <a href="{{ url_for('chatbot') }}">
+   <div class="unit-container right-unit">
+        <div class="robot-sentinel">
+            <div class="robot-head">
+                <div class="robot-visor"><div class="visor-glow"></div></div>
+            </div>
+        </div>
+        <div class="message-box">
+            <span class="unit-message">CHAT WITH YOUR<br>AI ASSISTANT</span>
+        </div>
+    </div>
+</a>
+
+    <script>
+        
+const settingsBtn = document.getElementById("settingsBtn");
+const settingsMenu = document.getElementById("settingsMenu");
+
+settingsBtn.addEventListener("click", function(e) {
+    e.stopPropagation();
+    settingsMenu.style.display =
+        settingsMenu.style.display === "block" ? "none" : "block";
+});
+
+// close when clicking outside
+document.addEventListener("click", function() {
+    settingsMenu.style.display = "none";
+});
+
+function handleGate(node) {
+    // Only navigate if the plan is unlocked (recommended)
+    if (node.classList.contains('recommended')) {
+        const url = node.dataset.url; // Read the URL from data-url attribute
+        if (url) {
+            window.location.href = url; // Navigate
+        }
+    } else {
+        alert("Plan is locked. Complete your profile to unlock."); // or console.log
+    }
+}
+</script>
+
+
+</body>
+</html>

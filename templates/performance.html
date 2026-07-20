@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elite Performance - {{ user.name }}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap');
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #141838;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(16, 185, 129, 0.05) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(36, 100, 204, 0.05) 0px, transparent 50%);
+            min-height: 100vh;
+        }
+
+        .glass-card {
+            background: rgba(30, 41, 59, 0.4);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-card:hover {
+            border-color: rgba(16, 185, 129, 0.3);
+            background: rgba(30, 41, 59, 0.6);
+        }
+
+        .chart-container {
+            position: relative;
+            height: 250px;
+            width: 100%;
+        }
+
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+
+        .sidebar-item {
+            border-left: 3px solid transparent;
+            transition: all 0.3s;
+        }
+        .sidebar-item:hover {
+            border-left-color: #10b981;
+            background: rgba(16, 185, 129, 0.05);
+        }
+    </style>
+</head>
+<body class="text-gray-100 p-4 lg:p-10">
+
+    <div class="max-w-[1600px] mx-auto">
+        <header class="flex flex-col lg:flex-row justify-between items-center mb-10 gap-6">
+            <div class="flex items-center gap-6">
+                <div class="relative">
+                    <div class="absolute -inset-1 bg-gradient-to-tr from-emerald-500 to-blue-600 rounded-full blur-md opacity-50"></div>
+                    <img src="{{ user.avatar_img if user.avatar_img else 'https://api.dicebear.com/7.x/avataaars/svg?seed=' + user.name }}" 
+                         alt="Avatar" class="relative w-20 h-20 rounded-full border-2 border-slate-800 object-cover bg-slate-900">
+                    <div class="absolute -bottom-1 -right-1 bg-emerald-500 text-[10px] font-black px-2 py-0.5 rounded shadow-lg uppercase">
+                        {{ level }}
+                    </div>
+                </div>
+                
+                <div>
+                    <h1 class="text-4xl font-extrabold tracking-tight mb-1">
+                        {{ user.name }} <span class="text-emerald-500/50 font-light text-2xl">/ {{ user.id }}</span>
+                    </h1>
+                    <div class="flex gap-3">
+                        <span class="flex items-center text-xs font-semibold text-slate-400">
+                            <i class="fa-solid fa-calendar-day mr-2 text-emerald-500"></i>{{ user.timeline_days }} DAY MISSION
+                        </span>
+                        <span class="flex items-center text-xs font-semibold text-slate-400">
+                            <i class="fa-solid fa-bolt mr-2 text-yellow-500"></i>{{ xp_points }} XP
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-8 bg-slate-900/50 p-6 rounded-3xl border border-slate-800">
+                <div class="text-right">
+                    <p class="text-[10px] uppercase tracking-widest text-slate-500 font-bold">Current Momentum</p>
+                    <p class="text-4xl font-black text-orange-500">{{ streak_days }}<span class="text-lg ml-1 text-slate-400">DAYS</span></p>
+                </div>
+                <div class="h-10 w-px bg-slate-800"></div>
+                <div class="text-right">
+                    <p class="text-[10px] uppercase tracking-widest text-slate-500 font-bold">Goal Strategy</p>
+                    <p class="text-lg font-bold text-blue-400">{{ user.selected_goal }}</p>
+                </div>
+            </div>
+        </header>
+
+        <main class="grid grid-cols-12 gap-8">
+            <div class="col-span-12 lg:col-span-3 space-y-6">
+                <div class="glass-card p-6 rounded-3xl border-l-4 border-l-blue-500">
+                    <p class="text-xs font-bold text-slate-500 uppercase mb-4">Physique Index</p>
+                    <div class="flex justify-between items-end">
+                        <div>
+                            <p class="text-4xl font-black text-white">{{ user.bmi }}</p>
+                            <p class="text-blue-400 text-xs font-bold mt-1 uppercase">{{ user.suggested_goal }}</p>
+                        </div>
+                        <i class="fa-solid fa-weight-scale text-3xl text-slate-700"></i>
+                    </div>
+                </div>
+
+                <div class="glass-card p-6 rounded-3xl h-[530px] flex flex-col">
+                    <h3 class="text-sm font-bold uppercase tracking-widest text-slate-400 mb-6 flex items-center">
+                        <i class="fa-solid fa-history mr-2 text-emerald-500"></i> History
+                    </h3>
+                    <div class="space-y-3 overflow-y-auto pr-2 custom-scrollbar flex-1">
+                        {% for i in range(dates|length)|reverse %}
+                        {% if loop.index <= 7 %}
+                        <div class="sidebar-item p-4 bg-slate-900/40 rounded-xl">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-xs font-bold text-emerald-400">{{ dates[i] }}</span>
+                                <span class="text-[10px] font-black px-1.5 py-0.5 bg-emerald-500/10 text-emerald-500 rounded">{{ scores[i] }}%</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2 text-[11px]">
+                                <span class="text-slate-400"><i class="fa-solid fa-fire mr-1"></i> {{ calories[i] }} kcal</span>
+                                <span class="text-slate-400"><i class="fa-solid fa-clock mr-1"></i> {{ workouts[i] }} min</span>
+                            </div>
+                        </div>
+                        {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-span-12 lg:col-span-9">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="glass-card p-8 rounded-3xl">
+                        <div class="flex justify-between items-start mb-6">
+                            <h3 class="text-sm font-bold uppercase tracking-widest text-slate-400">Activity Split</h3>
+                            <i class="fa-solid fa-chart-pie text-slate-600"></i>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="pieChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="glass-card p-8 rounded-3xl">
+                        <div class="flex justify-between items-start mb-6">
+                            <h3 class="text-sm font-bold uppercase tracking-widest text-slate-400">Completion Trend</h3>
+                            <i class="fa-solid fa-chart-line text-slate-600"></i>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="lineChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="glass-card p-8 rounded-3xl">
+                        <div class="flex justify-between items-start mb-6">
+                            <h3 class="text-sm font-bold uppercase tracking-widest text-slate-400">Performance Histogram</h3>
+                            <i class="fa-solid fa-chart-bar text-slate-600"></i>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="barChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="glass-card p-8 rounded-3xl">
+                        <div class="flex justify-between items-start mb-6">
+                            <h3 class="text-sm font-bold uppercase tracking-widest text-slate-400">Impact Analysis</h3>
+                            <i class="fa-solid fa-circle-nodes text-slate-600"></i>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="bubbleChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="md:col-span-2 glass-card p-6 rounded-3xl bg-gradient-to-r from-emerald-500/5 to-transparent flex items-center gap-6">
+                        <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-lightbulb text-emerald-500"></i>
+                        </div>
+                        <p class="text-sm italic text-slate-300">"Consistency beats intensity. You've maintained a <strong>{{ streak_days }} day streak</strong>—don't let the momentum drop!"</p>
+                    </div>
+                    
+                    <div class="flex flex-col gap-3">
+                        <a href="{{ url_for('chatbot') }}" class="flex-1 flex items-center justify-center gap-3 bg-blue-600 hover:bg-blue-500 rounded-2xl font-bold transition-all shadow-lg shadow-blue-900/20">
+                            <i class="fa-solid fa-robot"></i> Consult AI
+                        </a>
+                        <a href="{{ url_for('home') }}" class="py-3 text-center text-xs font-bold text-slate-500 uppercase tracking-widest hover:text-white transition">
+                            Back to Dashboard
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+    const dates = {{ dates | default([]) | tojson }};
+    const scores = {{ scores | default([]) | tojson }};
+    const workouts = {{ workouts | default([]) | tojson }};
+    const calories = {{ calories | default([]) | tojson }};
+
+    const chartOptions = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } }
+    };
+
+    // ================= PIE CHART =================
+    new Chart(document.getElementById('pieChart'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Calories Burned', 'Workout Minutes'],
+            datasets: [{
+                data: [calories[calories.length - 1] || 0, workouts[workouts.length - 1] || 0],
+                backgroundColor: ['#f97316', '#3b82f6'],
+                hoverOffset: 10,
+                borderWidth: 0
+            }]
+        },
+        options: { ...chartOptions, cutout: '75%', plugins: { legend: { display: true, position: 'bottom', labels: { color: '#94a3b8', boxWidth: 12, font: { size: 10 } } } } }
+    });
+
+    // ================= LINE CHART =================
+    new Chart(document.getElementById('lineChart'), {
+    type: 'line',
+    data: {
+        labels: dates,
+        datasets: [{
+            label: 'Completion %',
+            data: scores,
+            borderColor: '#10b981',
+            backgroundColor: 'rgba(16,185,129,0.2)',
+            fill: true,
+            tension: 0.4,
+            pointRadius: 4,
+            pointBackgroundColor: '#10b981'
+        }]
+    },
+    options: {
+        ...chartOptions,
+        scales: {
+            y: {
+                beginAtZero: true,
+                max: 100,
+                ticks: { color: '#94a3b8' },
+                grid: { color: 'rgba(255,255,255,0.05)' }
+            },
+            x: {
+                ticks: { color: '#94a3b8' },
+                grid: { display: false }
+            }
+        },
+        plugins: {
+            legend: { display: false }
+        }
+    }
+});
+    // ================= BAR CHART =================
+    new Chart(document.getElementById('barChart'), {
+        type: 'bar',
+        data: {
+            labels: dates,
+            datasets: [{
+                data: scores,
+                backgroundColor: '#6366f1',
+                borderRadius: 6,
+                barPercentage: 0.6
+            }]
+        },
+        options: { ...chartOptions, scales: { y: { beginAtZero: true, max: 100, ticks: { color: '#475569' }, grid: { color: '#1e293b' } }, x: { ticks: { color: '#475569' }, grid: { display: false } } } }
+    });
+
+    // ================= BUBBLE CHART =================
+    const bubbleData = dates.map((date, i) => ({
+        x: workouts[i],
+        y: calories[i],
+        r: scores[i] / 5
+    }));
+
+    new Chart(document.getElementById('bubbleChart'), {
+        type: 'bubble',
+        data: {
+            datasets: [{
+                data: bubbleData,
+                backgroundColor: 'rgba(236, 72, 153, 0.5)',
+                borderColor: '#ec4899',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            ...chartOptions,
+            scales: {
+                x: { title: { display: true, text: 'MINUTES', color: '#475569', font: { size: 8, weight: 'bold' } }, ticks: { color: '#475569' }, grid: { color: '#1e293b' } },
+                y: { title: { display: true, text: 'CALORIES', color: '#475569', font: { size: 8, weight: 'bold' } }, ticks: { color: '#475569' }, grid: { color: '#1e293b' } }
+            }
+        }
+    });
+    </script>
+</body>
+</html>

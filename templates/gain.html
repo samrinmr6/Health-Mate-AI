@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Core | Hypertrophy Protocol</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@700&family=Orbitron:wght@400;700&family=Inter:wght@300;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --gold: #ffde59;
+            --cyan: #00ffd5;
+            --deep-space: #020504;
+            --glass: rgba(255, 255, 255, 0.03);
+        }
+
+        body {
+            margin: 0; padding: 0;
+            background-color: var(--deep-space);
+            color: white;
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .stars {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at center, #111 0%, #000 100%);
+            z-index: -1;
+        }
+
+        .stars::after {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 200%; height: 200%;
+            background-image: radial-gradient(2px 2px at 20px 30px, #eee, rgba(0,0,0,0)),
+                              radial-gradient(2px 2px at 40px 70px, #fff, rgba(0,0,0,0)),
+                              radial-gradient(2px 2px at 50px 160px, #ddd, rgba(0,0,0,0));
+            background-repeat: repeat;
+            background-size: 200px 200px;
+            opacity: 0.3;
+            animation: starsMove 100s linear infinite;
+        }
+
+        @keyframes starsMove {
+            from { transform: translateY(0); }
+            to { transform: translateY(-50%); }
+        }
+
+        .main-interface {
+            display: flex;
+            width: 90%;
+            max-width: 1100px;
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+            z-index: 10;
+        }
+
+        .header { text-align: center; }
+        .header h2 {
+            font-family: 'Syncopate', sans-serif;
+            font-size: 0.7rem;
+            letter-spacing: 12px;
+            color: var(--gold);
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px rgba(255, 222, 89, 0.5);
+        }
+
+        .status-display {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.2rem;
+            text-transform: uppercase;
+        }
+
+        .core-layout {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+        }
+
+        .hex-node {
+            width: 190px;
+            height: 190px;
+            background: var(--glass);
+            clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(10px);
+            transition: 0.4s;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .hex-node::before {
+            content: "";
+            position: absolute;
+            width: 100%; height: 100%;
+            background: inherit;
+            clip-path: inherit;
+            z-index: -1;
+            box-shadow: inset 0 0 20px var(--glow-color);
+        }
+
+        .hex-node:hover {
+            transform: translateY(-5px) scale(1.05);
+            background: rgba(255, 255, 255, 0.07);
+            box-shadow: 0 0 30px var(--glow-color);
+        }
+
+        .hex-node i {
+            font-size: 2rem;
+            color: var(--glow-color);
+            margin-bottom: 10px;
+        }
+
+        .hex-node span {
+            font-size: 0.6rem;
+            letter-spacing: 2px;
+            font-weight: 700;
+        }
+
+
+        .avatar-stage {
+            position: relative;
+            margin-top: 10px;
+            width: 350px;
+            height: 350px;
+            perspective: 1000px;
+        }
+
+        .avatar-container {
+            width: 100%;
+            height: 100%;
+            margin-top: -10px;
+            position: relative;
+            animation: hoverFloat 5s ease-in-out infinite;
+            z-index: 5;
+        }
+
+        .avatar-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            image-rendering: -webkit-optimize-contrast; 
+            filter: drop-shadow(0 0 20px rgba(0,0,0,0.8));
+        }
+
+        .voice-ripple {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 50px; height: 50px;
+            border: 2px solid var(--gold);
+            border-radius: 50%;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .ripple-active { animation: rippleEffect 1.2s ease-out; }
+
+        @keyframes rippleEffect {
+            0% { width: 50px; height: 50px; opacity: 0.8; }
+            100% { width: 450px; height: 450px; opacity: 0; }
+        }
+
+
+        .hud-ring {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            border: 2px solid rgba(255, 222, 89, 0.1);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .ring-1 { width: 400px; height: 400px; border-style: dashed; animation: rotateCW 30s linear infinite; }
+        .ring-2 { width: 450px; height: 450px; border-width: 1px; border-color: rgba(0, 255, 213, 0.15); animation: rotateCCW 20s linear infinite; }
+
+        .dialogue-box {
+            position: absolute;
+            bottom: -50px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.9);
+            border: 1px solid var(--gold);
+            padding: 12px 25px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.8rem;
+            color: var(--gold);
+            min-width: 320px;
+            text-align: center;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+            border-radius: 4px;
+        }
+
+        .dialogue-box::before {
+            content: "";
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-bottom: 10px solid var(--gold);
+        }
+
+        .quantum-btn {
+            background: transparent;
+            border: 1px solid var(--gold);
+            padding: 15px 45px;
+            color: white;
+            font-family: 'Syncopate', sans-serif;
+            font-size: 0.75rem;
+            letter-spacing: 5px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .quantum-btn:hover { background: var(--gold); color: black; box-shadow: 0 0 40px rgba(255, 222, 89, 0.4); }
+
+        @keyframes hoverFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+        @keyframes scanMove { 0% { top: 0%; opacity: 0; } 10%, 90% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
+        @keyframes rotateCW { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
+        @keyframes rotateCCW { from { transform: translate(-50%, -50%) rotate(360deg); } to { transform: translate(-50%, -50%) rotate(0deg); } }
+
+    </style>
+</head>
+<body>
+
+    <div class="stars"></div>
+
+    <div class="main-interface">
+        <header class="header">
+            <h2>EVOLUTION PROTOCOL 8.2</h2>
+            <div class="status-display">HYPERTROPHY <span style="color:var(--gold)">ACTIVE</span></div>
+        </header>
+
+        <section class="core-layout">
+            <div class="hex-node" style="--glow-color: #e04e29;">
+                <i class="fa-solid fa-dna"></i>
+                <span>PROTEIN<br> SYNTHESIS</span>
+            </div>
+
+            <div class="avatar-stage">
+                <div id="ripple" class="voice-ripple"></div>
+                <div class="ring-1 hud-ring"></div>
+                <div class="ring-2 hud-ring"></div>
+                <div class="avatar-container">
+                    <img src="{{ avatar_url }}" alt="Create Your Avatar">
+                </div>
+                <div class="dialogue-box">
+                    <span id="typewriter">SYNCHRONIZING...</span>
+                </div>
+            </div>
+
+            <div class="hex-node" style="--glow-color: #53d632;">
+                <i class="fa-solid fa-dumbbell"></i>
+                <span>MASS<br>INDEX</span>
+            </div>
+        </section>
+
+        <footer style="text-align: center; margin-top: 40px;">
+           <a href="{{ url_for('timeline', goal='gain') }}" class="quantum-btn">
+                INITIALIZE GAIN EVOLUTION
+            </a>
+        </footer>
+    </div>
+
+    <script>
+        const userName = "{{ user_name | default('User') }}"; 
+        const avatarName = "{{ avatar_name | default('Core AI') }}";
+
+        const speechLines = [
+            `Hi ${userName}... it's me... ${avatarName}.`,
+            `Systems primed, ${userName}. It's time to build.`,
+            "Caloric surplus detected. Fueling muscle repair...",
+            "Anabolic window is open. Optimizing protein uptake.",
+            "Visualizing your future peak physical form.",
+            "The evolution has begun. Don't stop now."
+        ];
+
+        let lineIndex = 0;
+        const textElement = document.getElementById("typewriter");
+        const ripple = document.getElementById("ripple");
+
+        function typeWriter(text, i, callback) {
+            if (i < text.length) {
+                textElement.innerHTML = text.substring(0, i + 1);
+                setTimeout(() => typeWriter(text, i + 1, callback), 50);
+            } else {
+                setTimeout(callback, 3000);
+            }
+        }
+
+        function playDialogue() {
+            ripple.classList.remove('ripple-active');
+            void ripple.offsetWidth; 
+            ripple.classList.add('ripple-active');
+
+            typeWriter(speechLines[lineIndex], 0, () => {
+                lineIndex = (lineIndex + 1) % speechLines.length;
+                playDialogue();
+            });
+        }
+
+        window.onload = () => {
+            setTimeout(playDialogue, 1000);
+        };
+    </script>
+</body>
+</html>

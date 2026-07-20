@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Diet Tracker | Evolution</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-green: #00ff88;
+            --deep-space: #050505;
+            --glass-white: rgba(255, 255, 255, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--deep-space);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(228, 18, 81, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(7, 127, 240, 0.15) 0px, transparent 50%),
+                url("{{ url_for('static', filename='bg4.jpeg') }}");
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+            color: white;
+        }
+
+        /* The Animated Aura */
+        body::after {
+            content: "";
+            position: absolute;
+            width: 150%;
+            height: 150%;
+            background: radial-gradient(circle at top right, #08e94b, #04bfe0 60%);
+            animation: rotate 15s linear infinite;
+            opacity: 0.1;
+            z-index: 0;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .main-wrapper {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        /* Abstract Title Style */
+        .title-block {
+            text-align: center;
+        }
+
+        .title-block h1 {
+            font-family: 'Syncopate', sans-serif;
+            font-size: clamp(2rem, 8vw, 5rem);
+            letter-spacing: -2px;
+            line-height: 0.9;
+            text-transform: uppercase;
+            background: linear-gradient(to bottom, #fff 40%, rgba(255,255,255,0.2));
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+        }
+
+        /* Floating Interactive Dock */
+        .action-dock {
+            background: rgba(10, 10, 10, 0.6);
+            backdrop-filter: blur(25px) saturate(180%);
+            padding: 1.5rem;
+            border-radius: 100px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: 0 40px 100px rgba(0,0,0,0.8);
+        }
+
+        .btn {
+            text-decoration: none;
+            padding: 1.2rem 2.5rem;
+            border-radius: 100px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            white-space: nowrap;
+        }
+
+        .btn-signup {
+            background: var(--neon-green);
+            color: #000;
+        }
+
+        .btn-signup:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(0, 255, 136, 0.5);
+        }
+
+        .btn-login {
+            background: transparent;
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .btn-login:hover {
+            background: rgba(255,255,255,1);
+            color: #000;
+        }
+
+        /* Floating Stats (Creative unique element) */
+        .floating-status {
+            position: absolute;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: var(--neon-green);
+            top: -20px;
+            animation: blink 2s infinite;
+        }
+
+        @keyframes blink {
+            50% { opacity: 0.3; }
+        }
+
+        /* Subtle Corner Details */
+        .corner-accent {
+            position: fixed;
+            font-size: 10px;
+            font-family: monospace;
+            color: rgba(255,255,255,0.3);
+            bottom: 20px;
+            right: 20px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="main-wrapper">
+        <div class="title-block">
+            <h1 id="glitch">HEALTH-MATE.AI</h1>
+        </div>
+
+        <div class="action-dock">
+            <span class="floating-status">System Online // AI Active</span>
+            <a href="{{ url_for('signup') }}" class="btn btn-signup">Get Started</a>
+            <a href="{{ url_for('login') }}" class="btn btn-login">Login</a>
+        </div>
+    </div>
+
+    <div class="corner-accent">V.2.0.4 // PRECISION NUTRITION</div>
+
+</body>
+</html>
