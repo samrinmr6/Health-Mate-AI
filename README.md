@@ -2,6 +2,10 @@
 
 An AI-powered nutrition analysis and personalized diet planning web application built using Flask and Python.
 
+## 🌐 Live Demo
+
+https://health-mate-ai-9zmw.onrender.com
+
 ## 🚀 Features
 
 - 🔐 User Login & Registration
