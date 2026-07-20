@@ -1,0 +1,19 @@
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Virtual environment
+venv/
+
+# Flask
+instance/
+
+# Database
+*.db
+*.sqlite3
+
+# Environment variables
+.env
+
+# VS Code
+.vscode/
