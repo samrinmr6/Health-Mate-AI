@@ -171,7 +171,7 @@
     </main>
 
     <script>
-    const API_KEY = "AIzaSyDukZjZ3yfdRQEgbXBYbudcglS9ddjL3jI";
+    const API_KEY = os.getenv("GOOGLE_API_KEY");
     // FIXED: Changed gemini-2.5 to gemini-1.5
     const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${API_KEY}`;
 
